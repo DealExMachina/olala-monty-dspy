@@ -1,0 +1,5 @@
+  q6 : 48/66 = 73%  (IC 95 % 61%–82%)
+  q8 : 48/66 = 73%  (IC 95 % 61%–82%)
+
+Tentatives appariées : 66 · q6 seul juste : 3 · q8 seul juste : 3 · McNemar exact p = 1.000
+Par question (22) : q6 meilleur sur 2, q8 meilleur sur 2, égalité 18 · test du signe p = 1.000

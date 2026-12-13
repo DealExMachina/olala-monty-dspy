@@ -1,0 +1,7 @@
+.env
+ab/
+models/
+*.gguf
+__pycache__/
+.venv/
+llama.cpp/
