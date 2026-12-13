@@ -11,7 +11,7 @@ Un exemple local, petit et mesuré, du *code mode* avec un LLM français de 7 B 
 [![Logfire](https://img.shields.io/badge/observabilit%C3%A9-Logfire%206.2-E92063)](https://pydantic.dev/logfire)
 [![DSPy](https://img.shields.io/badge/prompt-DSPy%203.5-1F6FEB)](https://dspy.ai)
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
-[![Licence Apache 2.0](https://img.shields.io/badge/licence-Apache%202.0-green)](LICENSE)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
 
 ## L'idée
 
@@ -170,4 +170,26 @@ Trois leçons tirées en chemin :
 * **[uv](https://github.com/astral-sh/uv)** : Astral.
 
 Exemple réalisé par [Deal ex Machina](https://github.com/DealExMachina).
-Code sous licence [Apache 2.0](LICENSE).
+
+## Licences
+
+**Le code de ce dépôt** est sous licence [MIT](LICENSE), © 2026 Deal ex Machina SAS.
+
+Cette licence couvre uniquement les scripts et les résultats publiés ici. Les dépendances
+et le modèle gardent leur propre licence. Ils ne sont **pas redistribués** par ce dépôt :
+`uv` les télécharge depuis PyPI, et les poids viennent de Hugging Face.
+
+| Composant | Rôle ici | Licence |
+|---|---|---|
+| [Olala v1.0-mini-7A1B GGUF](https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF) | modèle (poids) | Apache 2.0 |
+| [OVHai-LLM/llama.cpp](https://github.com/OVHai-LLM/llama.cpp) (fork de [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp)) | serveur d'inférence | MIT |
+| [pydantic-monty](https://github.com/pydantic/monty) | sandbox Python | MIT |
+| [Pydantic](https://github.com/pydantic/pydantic) | classes et validation | MIT |
+| [PydanticAI](https://github.com/pydantic/pydantic-ai) (`pydantic-ai-slim`) | agent | MIT |
+| [Logfire](https://github.com/pydantic/logfire) (SDK) | traces | MIT (le SDK ; la plateforme Logfire est un service hébergé avec ses propres conditions) |
+| [DSPy](https://github.com/stanfordnlp/dspy) | optimisation du prompt | MIT |
+| [uv](https://github.com/astral-sh/uv) | exécution des scripts | MIT ou Apache 2.0 |
+| [huggingface_hub](https://github.com/huggingface/huggingface_hub) (`hf`) | téléchargement des poids | Apache 2.0 |
+
+Si vous redistribuez les poids d'Olala, la licence Apache 2.0 impose de conserver ses
+fichiers `LICENSE` et `NOTICE`, présents dans le dépôt Hugging Face.
