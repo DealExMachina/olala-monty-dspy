@@ -123,27 +123,42 @@ class EcrireScript(dspy.Signature):
     code: str = dspy.OutputField(desc="le script Python seul")
 
 def redefinitions(code, noms):
-    """Noms fournis par l'hôte que le script redéfinit ou importe (ce qui masquerait les vrais)."""
+    """{nom fourni par l'hôte: comment le script le masque} — def/class, import ou affectation."""
     try:
         arbre = ast.parse(code)
     except SyntaxError:
-        return []                                # Monty renverra l'erreur de syntaxe
-    pris = set()
+        return {}                                # Monty renverra l'erreur de syntaxe
+    pris = {}
+    def cibles(t):                               # x = …, x, y = …, for x in …
+        if isinstance(t, ast.Name):
+            yield t.id
+        elif isinstance(t, (ast.Tuple, ast.List)):
+            for e in t.elts:
+                yield from cibles(e)
     for n in ast.walk(arbre):
         if isinstance(n, (ast.FunctionDef, ast.ClassDef)):
-            pris.add(n.name)
+            pris.setdefault(n.name, "définition")
         elif isinstance(n, (ast.Import, ast.ImportFrom)):
-            pris.update((a.asname or a.name).split(".")[0] for a in n.names)
-            pris.add(getattr(n, "module", None) or "")
-        elif isinstance(n, ast.Assign):
-            pris.update(t.id for t in n.targets if isinstance(t, ast.Name))
-    return sorted(pris & noms)
+            for a in n.names:
+                pris.setdefault((a.asname or a.name).split(".")[0], "import")
+            pris.setdefault((getattr(n, "module", None) or "").split(".")[0], "import")
+        elif isinstance(n, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.For)):
+            for t in (n.targets if isinstance(n, ast.Assign) else [n.target]):
+                for nom in cibles(t):
+                    pris.setdefault(nom, "affectation")
+    return {k: v for k, v in sorted(pris.items()) if k in noms}
+
+CONSEIL = {
+    "définition": "ne redéfinis pas {n} : il existe déjà, appelle-le directement",
+    "import": "n'importe pas {n} : il est déjà disponible, sans import",
+    "affectation": "n'utilise pas {n} comme nom de variable, cela écrase la fonction fournie "
+                   "(écris par exemple lignes = {n}() au lieu de {n} = {n}())",
+}
 
 def executer(session, code, tools=TOOLS, valider=False):
     masques = redefinitions(code, set(tools) | {"Vente"})
     if masques:                                  # garde AVANT exécution : la session REPL reste propre
-        return None, (f"ne redéfinis pas et n'importe pas {', '.join(masques)} : "
-                      "ces objets existent déjà, appelle-les directement")
+        return None, " ; ".join(CONSEIL[g].format(n=n) for n, g in masques.items())
     out = monty.CollectString()
     try:
         val = session.feed_run(code, external_lookup=tools, print_callback=out)
