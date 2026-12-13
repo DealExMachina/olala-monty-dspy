@@ -1,0 +1,51 @@
+{
+  "ecrire": {
+    "traces": [],
+    "train": [],
+    "demos": [
+      {
+        "augmented": true,
+        "question": "Combien d'articles (tous produits) ont été vendus le 2026-12-05 ?",
+        "essais_precedents": "(aucun)",
+        "code": "total = sum(v.unites for v in ventes('2026-12-05'))\nprint(total)"
+      },
+      {
+        "augmented": true,
+        "question": "Quel jour a-t-on vendu le plus de baguettes ?",
+        "essais_precedents": "(aucun)",
+        "code": "from typing import List, Literal\n\ndef main():\n    ventes_list = ventes()\n    baguettes = [v for v in ventes_list if v.produit == 'baguette']\n    if not baguettes:\n        jour = None\n    else:\n        best = max(baguettes, key=lambda v: v.unites)\n        jour = best.jour\n    print(jour)\n\nmain()"
+      },
+      {
+        "augmented": true,
+        "question": "Quel est le chiffre d'affaires total (tous produits) du 2026-12-04, en euros (2 décimales) ?",
+        "essais_precedents": "(aucun)",
+        "code": "sales = ventes('2026-12-04')\ntotal = sum(v.unites * v.prix_unitaire for v in sales)\nprint(f\"{total:.2f}\")"
+      }
+    ],
+    "signature": {
+      "instructions": "Écris un script Python qui répond à la question sur les ventes d'une boulangerie.\nDéjà définies dans l'interpréteur, à appeler directement (ne les redéfinis pas, n'importe rien) : jours() -> list[str] ; ventes(jour: str | None = None) -> list[Vente]  (toutes les lignes si jour est None).\nChamps d'une Vente :\n    jour: str  # 'YYYY-MM-DD'\n    produit: Literal['croissant', 'baguette', 'pain au chocolat']\n    unites: int\n    prix_unitaire: float  # euros\nLa dernière ligne du script est une expression : sa valeur est la réponse.",
+      "fields": [
+        {
+          "prefix": "Question:",
+          "description": "${question}"
+        },
+        {
+          "prefix": "Essais Precedents:",
+          "description": "scripts déjà essayés et erreurs obtenues"
+        },
+        {
+          "prefix": "Code:",
+          "description": "le script Python seul"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.15",
+      "dspy": "3.5.0",
+      "cloudpickle": "3.1"
+    }
+  }
+}

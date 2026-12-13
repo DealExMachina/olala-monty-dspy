@@ -7,6 +7,7 @@
     uv run olala_dspy.py optimise                    # BootstrapFewShot (rapide)
     uv run olala_dspy.py optimise --opt gepa         # GEPA : réécrit l'instruction à partir des erreurs
     uv run olala_dspy.py bench --tag q6              # banc d'essai sur les questions de test
+    uv run olala_dspy.py bench --prog aucun --tag b  # idem, avec le prompt de départ (sans DSPy)
     uv run olala_dspy.py compare q6 q8               # test apparié Q6 vs Q8
     uv run olala_dspy.py smoke --style dict          # quelques questions ; --style pydantic (défaut) ou dict
 
@@ -323,15 +324,15 @@ def main():
                 prog = optimiseur.compile(AnalysteMonty(STYLE), trainset=train)
             print(f"Optimisation : {time.perf_counter()-t0:.0f}s\n")
             evaluer(prog, val, threads, "Prompt optimisé (validation)")
-            prog.save(str(HERE / "programme_optimise.json"))
+            prog.save(str(HERE / f"programme_{STYLE}.json"))
             print("Instruction :", prog.ecrire.signature.instructions)
-            print(f"Démos : {len(prog.ecrire.demos)} → programme_optimise.json")
+            print(f"Démos : {len(prog.ecrire.demos)} → programme_{STYLE}.json")
         elif cmd == "smoke":                                  # quelques questions, une fois : vérif rapide
             qids = [int(x) for x in opt("--qids", "19,22,24,25,26,13,37,41").split(",")]
             dspy.configure(lm=lm(cache=False))
             prog = AnalysteMonty(STYLE)
-            if "--opt" in sys.argv and (HERE / "programme_optimise.json").exists():
-                prog.load(str(HERE / "programme_optimise.json"))
+            if "--opt" in sys.argv and (HERE / f"programme_{STYLE}.json").exists():
+                prog.load(str(HERE / f"programme_{STYLE}.json"))
             res = evaluer(prog, [e for e in train + val + test if e.qid in qids], threads, "smoke")
             for r in res:
                 if not r["score"]:
@@ -340,8 +341,10 @@ def main():
             tag, reps = opt("--tag", "run"), int(opt("--repeats", 3))
             dspy.configure(lm=lm(cache=False, temperature=float(opt("--temperature", 0.3))))
             prog = AnalysteMonty(STYLE)
-            if (HERE / opt("--prog", "programme_optimise.json")).exists():
-                prog.load(str(HERE / opt("--prog", "programme_optimise.json")))
+            chemin = opt("--prog", f"programme_{STYLE}.json")     # --prog aucun : prompt de départ
+            if chemin != "aucun":
+                prog.load(str(HERE / chemin))                         # absent : erreur, pas de repli muet
+            print(f"{tag} : style {STYLE}, programme {chemin}, {len(prog.ecrire.demos)} démo(s)", flush=True)
             res = []
             for rep in range(1, reps + 1):
                 res += [dict(r, rep=rep) for r in evaluer(prog, test, threads, f"{tag} répétition {rep}")]
