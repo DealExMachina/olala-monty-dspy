@@ -32,6 +32,28 @@ Le jeu de données est une boulangerie fictive : 5 jours et 3 produits. La banqu
 42 questions dont les réponses attendues sont **calculées sur les données**, pas écrites
 à la main.
 
+## Pourquoi c'est utile
+
+Demander à un LLM « quelle part du CA font les baguettes ? » en lui collant les données
+dans le prompt pose quatre problèmes. Le *code mode* règle chacun d'eux.
+
+| Problème quand le LLM lit les données | Ce que change le code mode |
+|---|---|
+| **Confidentialité et volume** : toutes les lignes partent dans le prompt, et le contexte limite la taille du jeu de données. | Le modèle ne voit que des **signatures** (`ventes(jour) -> list[Vente]`) et le résultat final (`51.9`). Les données restent chez l'hôte, qu'il y ait 15 lignes ou 15 millions. |
+| **Arithmétique approximative** : un 7B qui additionne 15 produits « de tête » se trompe. | Le calcul est fait par Python, donc il est **exact**. Le modèle choisit seulement *quoi* calculer. |
+| **Opacité** : impossible de savoir comment le chiffre a été obtenu. | Le script **est** l'explication : il est relisible, rejouable et tracé dans Logfire. |
+| **Sécurité** : exécuter du code généré sur sa machine est dangereux. | Monty refuse fichiers, réseau et `os`, coupe à 1 s et 64 Mo, et démarre en quelques millisecondes, sans conteneur ni VM. |
+
+Ça rend possible de **petits modèles locaux** (Olala 7B en Q6 sur un portable) pour de
+l'analyse de données d'entreprise sans rien envoyer à l'extérieur. Comme chaque réponse
+est une valeur vérifiable, on peut aussi **mesurer** la fiabilité au lieu de l'estimer à
+l'œil : c'est ce qui a permis de trancher entre Q6 et Q8 (voir plus bas).
+
+Le même schéma s'applique à d'autres cas :
+- requêtes sur une base comptable ou un CRM exposé en fonctions Python ;
+- calculs de conformité ou de risque, où l'on veut la formule et pas seulement le chiffre ;
+- agents qui enchaînent des appels d'API internes dans une boucle, en un seul script plutôt qu'en vingt appels d'outil.
+
 ## Les scripts
 
 | Fichier | Ce qu'il montre |
@@ -109,6 +131,185 @@ dans le terminal sans rien envoyer :
 ```bash
 LOGFIRE_CONSOLE=1 uv run olala_dspy.py smoke
 ```
+
+## Exemples commentés
+
+Tous les extraits ci-dessous viennent de vrais runs d'Olala `q6_k` ou `q8_0` en local.
+Les commentaires du code sont retirés, et les passages coupés sont marqués `…`.
+
+### 1. La boucle : écrire, exécuter, se corriger (`olala_monty.py`)
+
+Olala écrit un premier script faux. Monty renvoie l'erreur Python telle quelle, et Olala
+corrige seul :
+
+```text
+❓ Quel produit a rapporté le plus de chiffre d'affaires sur la période,
+   et quelle est sa part du CA total en % (1 décimale) ?
+
+── Olala écrit du code ──
+max_product = max(ventes(jour) for jour in jours())
+…
+── Monty (38.6 ms) ── ❌ TypeError: '>' not supported between instances of 'dict' and 'dict'
+
+── Olala écrit du code ──
+total_revenue = {}
+for jour in jours():
+    ventes_jour = ventes(jour)
+    for produit, quantite in ventes_jour.items():
+        total_revenue[produit] = total_revenue.get(produit, 0) + quantite * prix(produit)
+total_ca = sum(total_revenue.values())
+produit_max = max(total_revenue, key=lambda p: total_revenue[p])
+part = (total_revenue[produit_max] / total_ca) * 100
+part_rounded = round(part, 1)
+print({"produit": produit_max, "part": part_rounded})
+── Monty (45.4 ms) ── ✅ "{'produit': 'baguette', 'part': 51.9}"
+
+💬 baguette a rapporté 51.9% du CA total.
+```
+
+**Pourquoi c'est utile :** l'erreur est le meilleur signal possible. Elle est précise,
+gratuite et instantanée. Et comme la session est un REPL, la question suivante (« pour
+ce produit, quel a été son meilleur jour ? ») peut réutiliser `total_revenue` sans tout
+recalculer.
+
+### 2. Les garde-fous de la sandbox
+
+`olala_monty.py` se termine par une démonstration : quatre bouts de code interdits, exécutés exprès dans des sessions neuves :
+
+```text
+open("/etc/passwd").read()   → PermissionError: Permission denied: '/etc/passwd'   (10 ms)
+import os; os.listdir('/')   → PermissionError: Permission denied: '/'             (4 ms)
+while True: pass             → TimeoutError: feed time limit exceeded: 1.0005s > 1s
+[0] * 10**9                  → MemoryError: memory limit exceeded: 16000044392 bytes > 67108864 bytes
+```
+
+**Pourquoi c'est utile :** on peut exécuter du code écrit par un modèle, y compris par
+un modèle manipulé par une injection de prompt, sans risque pour la machine.
+
+### 3. Monty dit « ça tourne », pas « c'est juste »
+
+Un autre run, avec dans le prompt un exemple écrit à la main qui ne portait que sur le premier jour :
+
+```text
+── Olala écrit du code ──
+max_product = max(ventes(jours()[0]).items(), key=lambda x: x[1])
+ca_total = sum(ventes(jours()[0]).values())
+…
+── Monty (36.3 ms) ── ✅ {'product': 'baguette', 'revenue_share': 59.04761904761905}
+💬 … sa part du CA total est de 59.0 %.          ← faux : 51.9 %
+```
+
+Le code est valide, mais il ne regarde que le premier jour et compte des unités au lieu
+d'euros. **Pourquoi c'est utile :** c'est pour ça que `olala_dspy.py` compare la valeur
+renvoyée à une vérité terrain calculée sur les données. Sans juge, on ne mesure que la
+syntaxe.
+
+### 4. DSPy choisit les exemples du prompt (`olala_dspy.py optimise`)
+
+`BootstrapFewShot` fait tourner Olala sur les questions d'entraînement. Il ne garde comme
+démos que les traces exécutées **du premier coup** et dont la valeur est **juste**.
+Par exemple :
+
+```python
+# démo retenue pour « Quel est le chiffre d'affaires total (tous produits) du 2026-12-04 ? »
+date = "2026-12-04"
+sales = ventes(date)
+total = sum(qty * prix(p) for p, qty in sales.items())
+print(f"{total:.2f}")
+```
+
+Résultat sur la validation : **70 % → 90 %** en 74 secondes d'optimisation.
+
+**Pourquoi c'est utile :** un exemple écrit à la main est recopié tel quel. Ici, un
+exemple « premier jour » donnait `jours()[0]` dans 3 runs sur 4. Les démos choisies
+par DSPy sont des réussites du modèle lui-même, vérifiées par Monty.
+
+### 5. Des outils typés avec Pydantic (`--style pydantic`)
+
+Les outils renvoient des objets `Vente` (une classe Pydantic exposée par
+`pydantic_monty.ClassInstance`). Le prompt est **généré depuis la classe** :
+
+```text
+Déjà définies dans l'interpréteur, à appeler directement (ne les redéfinis pas, n'importe rien) :
+jours() -> list[str] ; ventes(jour: str | None = None) -> list[Vente]  (toutes les lignes si jour est None).
+Champs d'une Vente :
+    jour: str  # 'YYYY-MM-DD'
+    produit: Literal['croissant', 'baguette', 'pain au chocolat']
+    unites: int
+    prix_unitaire: float  # euros
+```
+
+Une ligne suffit alors, sans clé à deviner :
+
+```python
+sum(v.unites * v.prix_unitaire for v in ventes() if v.produit == 'pain au chocolat')   # → 901.9
+```
+
+**Pourquoi c'est utile :** les valeurs valides (`Literal`) sont dans le prompt. Avec un
+simple dict, Olala écrivait `'pain au chocolat'` au lieu de `'pain_au_chocolat'`,
+obtenait 0 sans erreur, et ratait 15 tentatives sur 15. La réponse est aussi validée
+par un `TypeAdapter` : un script qui renvoie une liste au lieu d'une valeur reçoit une
+erreur et se corrige.
+
+### 6. La garde anti-redéfinition
+
+Avec un stub de classe dans le prompt, Olala avait tendance à le réécrire :
+
+```python
+def main():
+    ventes = ventes()                     # écrase la fonction fournie
+    total_ca = sum(v.prix_unitaire * v.unites for v in ventes)
+    …
+```
+
+Une analyse AST côté hôte refuse ce script **avant** de l'exécuter, ce qui garde la
+session REPL propre, et explique pourquoi :
+
+```text
+n'utilise pas ventes comme nom de variable, cela écrase la fonction fournie
+(écris par exemple lignes = ventes() au lieu de ventes = ventes())
+```
+
+Au smoke test, cette question passe de ❌ (3 essais) à ✅ au 2e essai.
+
+### 7. Le même agent avec PydanticAI (`olala_pydanticai.py`)
+
+Monty devient un outil `python(code)` que l'agent appelle autant qu'il veut. La réponse
+finale est un objet Pydantic validé :
+
+```text
+✅ 26s  Quel jour le chiffre d'affaires total a-t-il été le plus élevé ?
+    → Reponse(valeur='2026-12-05', explication='Le jour avec le plus grand total de ventes est le 5 décembre 2026.')
+✅ 35s  Quelle part du chiffre d'affaires total de la période les baguettes représentent-elles ?
+    → Reponse(valeur=51.9, explication="Les baguettes représentent environ 51,9 % du chiffre d'affaires total.")
+✅ 24s  Quel est le chiffre d'affaires total des pains au chocolat sur la période ?
+    → Reponse(valeur=901.9, explication='… de 901.90 euros.')
+
+5/5 justes
+```
+
+**Pourquoi c'est utile :** c'est la forme à brancher dans une application. On obtient un
+objet typé, `valeur` pour la machine et `explication` pour l'humain, au lieu d'un texte
+à analyser.
+
+### 8. Les traces Logfire
+
+Avec `LOGFIRE_CONSOLE=1`, chaque exécution sandbox apparaît comme un span, avec le code
+exécuté et les limites appliquées. Avec `LOGFIRE_TOKEN`, les mêmes traces partent vers
+Logfire, avec les appels DSPy, PydanticAI et HTTP vers Olala :
+
+```text
+15:24:00.221   session main.py
+             │ monty_version='1.7.0'
+             │ max_feed_duration_micros=None …
+15:24:00.221   run code
+             │ code='sum(range(10))'
+             │ sandbox.execution.language='python'
+```
+
+**Pourquoi c'est utile :** en production, on veut savoir quel code le modèle a exécuté,
+combien de temps il a pris et ce qui a échoué. Le code généré devient une donnée
+d'observabilité comme une autre.
 
 ## Résultats : faut-il du Q6 ou du Q8 ?
 
