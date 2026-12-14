@@ -1,0 +1,662 @@
+[
+ {
+  "qid": 27,
+  "score": 1.0,
+  "valeur": "'665.75'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = sum(v.prix_unitaire * v.unites for v in ventes('2026-12-01'))\nprint(round(total, 2))",
+  "secs": 52.6,
+  "rep": 1
+ },
+ {
+  "qid": 40,
+  "score": 1.0,
+  "valeur": "'pain au chocolat'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List, Optional\n\ndef main():\n    ventes_list = ventes()\n    revenue = {}\n    for v in ventes_list:\n        revenue[v.produit] = revenue.get(v.produit, 0) + v.unites * v.prix_unitaire\n    min_product = min(revenue, key=lambda p: revenue[p])\n    print(min_product)\n\nif __name__ == \"__main__\":\n    main()",
+  "secs": 45.5,
+  "rep": 1
+ },
+ {
+  "qid": 17,
+  "score": 0.0,
+  "valeur": "None",
+  "feedback": "Le script a échoué : MontyRuntimeError: NameError: name 'days' is not defined",
+  "essais": 3,
+  "code": "days_list = days()\ncount = 0\nfor jour in days_list:\n    ventes_jour = ventes(jour)\n    total_baguettes = sum(v.unites for v in ventes_jour if v.produit == \"baguette\")\n    if total_baguettes > 300:\n        count += 1\nprint(count)",
+  "secs": 129.3,
+  "rep": 1
+ },
+ {
+  "qid": 8,
+  "score": 1.0,
+  "valeur": "'3'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List\n\n# Fonctions fournies par l'interpréteur\n# jours() -> list[str]\n# ventes(jour: str | None = None) -> list[Vente]\n\ndef main():\n    dates = jours()\n    count = 0\n    for jour in dates:\n        ventes_jour = ventes(jour)\n        total_croissants = sum(v.unites for v in ventes_jour if v.produit == 'croissant')\n        if total_croissants > 130:\n            count += 1\n    print(count)\n\nif __name__ == \"__main__\":\n    main()",
+  "secs": 72.0,
+  "rep": 1
+ },
+ {
+  "qid": 34,
+  "score": 1.0,
+  "valeur": "'605'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "sales = ventes('2026-12-04')\ntotal = sum(v.unites for v in sales)\nprint(total)",
+  "secs": 50.1,
+  "rep": 1
+ },
+ {
+  "qid": 3,
+  "score": 1.0,
+  "valeur": "'2026-12-03'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List, Literal\n\n# Vente est une classe définie ailleurs, on l'utilise via ventes()\ncroissants = ventes()\nday_counts = {}\nfor v in croissants:\n    if v.produit == 'croissant':\n        day = v.jour\n        day_counts[day] = day_counts.get(day, 0) + v.unites\n\nif not day_counts:\n    print(\"Aucun croissant vendu\")\nelse:\n    min_day = min(day_counts, key=lambda d: day_counts[d])\n    print(min_day)",
+  "secs": 63.3,
+  "rep": 1
+ },
+ {
+  "qid": 41,
+  "score": 1.0,
+  "valeur": "'1.276'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total_ca = 0.0\ntotal_units = 0\nfor vente in ventes():\n    total_ca += vente.prix_unitaire * vente.unites\n    total_units += vente.unites\naverage_price = total_ca / total_units\nprint(f\"{average_price:.3f}\")",
+  "secs": 58.2,
+  "rep": 1
+ },
+ {
+  "qid": 29,
+  "score": 0.0,
+  "valeur": "'2026-12-02'",
+  "feedback": "Faux : attendu 683.0, le script a renvoyé '2026-12-02'.",
+  "essais": 1,
+  "code": "date = '2026-12-02'; sales = ventes(date); total = sum(v.unites * v.prix_unitaire for v in sales); print(f\"{total:.2f}\")\ndate",
+  "secs": 111.8,
+  "rep": 1
+ },
+ {
+  "qid": 9,
+  "score": 1.0,
+  "valeur": "'1655'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List\n\ndef main():\n    ventes_list = ventes()\n    total_baguettes = sum(v.unites for v in ventes_list if v.produit == 'baguette')\n    print(total_baguettes)\n\nmain()",
+  "secs": 57.6,
+  "rep": 1
+ },
+ {
+  "qid": 4,
+  "score": 1.0,
+  "valeur": "'24.6%'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List\n\ndef main():\n    ventes_list = ventes()\n    total_croissants = sum(v.prix_unitaire * v.unites for v in ventes_list if v.produit == 'croissant')\n    total_all = sum(v.prix_unitaire * v.unites for v in ventes_list)\n    percent = (total_croissants / total_all) * 100\n    print(f\"{percent:.1f}%\")\n\nif __name__ == \"__main__\":\n    main()",
+  "secs": 63.3,
+  "rep": 1
+ },
+ {
+  "qid": 38,
+  "score": 0.0,
+  "valeur": "None",
+  "feedback": "Le script a échoué : MontyRuntimeError: NameError: name 'days' is not defined",
+  "essais": 3,
+  "code": "from typing import List, Literal\n\ndef main():\n    dates = days()\n    min_total = float('inf')\n    min_day = None\n    for jour in dates:\n        ventes_day = ventes(jour)\n        total = sum(v.prix_unitaire * v.unites for v in ventes_day)\n        if total < min_total:\n            min_total = total\n            min_day = jour\n    print(min_day)\n\nif __name__ == \"__main__\":\n    main()",
+  "secs": 131.6,
+  "rep": 1
+ },
+ {
+  "qid": 13,
+  "score": 1.0,
+  "valeur": "'51.9'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import Literal, List\n\n# Vente class not needed as functions are provided\n\ndef main():\n    ventes_list = ventes()  # all sales\n    baguette_revenue = sum(v.unites * v.prix_unitaire for v in ventes_list if v.produit == 'baguette')\n    total_revenue = sum(v.unites * v.prix_unitaire for v in ventes_list)\n    percentage = (baguette_revenue / total_revenue) * 100\n    return f\"{percentage:.1f}\"\n\nif __name__ == \"__main__\":\n    print(main())",
+  "secs": 65.1,
+  "rep": 1
+ },
+ {
+  "qid": 22,
+  "score": 1.0,
+  "valeur": "'23.6'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "sales = ventes()\ntotal = sum(v.prix_unitaire * v.unites for v in sales)\npain = sum(v.prix_unitaire * v.unites for v in sales if v.produit == 'pain au chocolat')\nshare = (pain / total) * 100\nprint(round(share, 1))",
+  "secs": 58.9,
+  "rep": 1
+ },
+ {
+  "qid": 30,
+  "score": 1.0,
+  "valeur": "'535'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = sum(v.unites for v in ventes('2026-12-02'))\nprint(total)",
+  "secs": 25.8,
+  "rep": 1
+ },
+ {
+  "qid": 19,
+  "score": 0.0,
+  "valeur": "'3827.80'",
+  "feedback": "Faux : attendu 901.9, le script a renvoyé '3827.80'.",
+  "essais": 1,
+  "code": "total = sum(v.unites * v.prix_unitaire for v in ventes())\nprint(f\"{total:.2f}\")",
+  "secs": 36.0,
+  "rep": 1
+ },
+ {
+  "qid": 25,
+  "score": 0.0,
+  "valeur": "'-5.0'",
+  "feedback": "Faux : attendu 52.7, le script a renvoyé '-5.0'.",
+  "essais": 2,
+  "code": "from typing import List\n\n# Récupérer toutes les ventes (toutes les dates)\nventes_toutes = ventes(jour=None)\n\n# Calculer le total des unités vendues sur toutes les ventes\ntotal_units = sum(v.unites for v in ventes_toutes)\n\n# Nombre de jours (nombre de ventes)\nnb_jours = len(ventes_toutes)\n\n# Moyenne journalière (en unités)\nmoyenne_jour = total_units / nb_jours if nb_jours > 0 else 0\n\n# Trouver le meilleur jour pour le produit 'pain au chocolat'\nbest_pain_chocolat = None\nmax_units = -1\nfor v in ventes_toutes:\n    if v.produit == 'pain au chocolat':\n        if v.unites > max_units:\n            max_units = v.unites\n            best_pain_chocolat = v.jour\n\n# Vérifier si la moyenne est nulle pour éviter la division par zéro\nif moyenne_jour == 0:\n    percent = 0.0\nelse:\n    # Calcul du pourcentage d'augmentation\n    best_units = max_units if best_pain_chocolat else 0\n    increase = (best_units - moyenne_jour) / moyenne_jour * 100\n    percent = round(increase, 1)\n\nprint(f\"{percent:.1f}\")",
+  "secs": 246.1,
+  "rep": 1
+ },
+ {
+  "qid": 31,
+  "score": 1.0,
+  "valeur": "'649.55'",
+  "feedback": "Correct.",
+  "essais": 2,
+  "code": "jour = '2026-12-03'\nventes_list = ventes(jour)\ntotal = sum(vent.prix_unitaire * vent.unites for vent in ventes_list)\nprint(round(total, 2))",
+  "secs": 89.7,
+  "rep": 1
+ },
+ {
+  "qid": 32,
+  "score": 1.0,
+  "valeur": "'515'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "import sys\n\n# The provided functions are assumed to be available in the interpreter\n# days = jours()  # list of date strings\n# sales = ventes('2026-12-03')  # list of Vente objects\n# total_articles = sum(v.unites for v in sales)\n# print(total_articles)\n# The last line computes the answer directly\nprint(sum(v.unites for v in ventes('2026-12-03')))",
+  "secs": 55.7,
+  "rep": 1
+ },
+ {
+  "qid": 16,
+  "score": 1.0,
+  "valeur": "'26.9'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List\n\ndef main():\n    # Get all sales\n    ventes_toutes = ventes(jour=None)\n    # Filter baguette sales\n    ventes_baguette = [v for v in ventes_toutes if v.produit == 'baguette']\n    if not ventes_baguette:\n        print(\"Aucune vente de baguette trouvée.\")\n        return\n    # Calculate average number of units sold per day for baguettes\n    total_units = sum(v.unites for v in ventes_baguette)\n    nb_baguette = len(ventes_baguette)\n    avg_units = total_units / nb_baguette\n    # Find best day (max units sold)\n    best_day = max(ventes_baguette, key=lambda v: v.unites)\n    best_units = best_day.unites\n    # Compute percent increase\n    percent = ((best_units - avg_units) / avg_units) * 100\n    print(f\"{percent:.1f}\")\n\nif __name__ == \"__main__\":\n    main()",
+  "secs": 71.9,
+  "rep": 1
+ },
+ {
+  "qid": 2,
+  "score": 0.0,
+  "valeur": "'2026-12-01'",
+  "feedback": "Faux : attendu '2026-12-05', le script a renvoyé '2026-12-01'.",
+  "essais": 2,
+  "code": "sales = ventes()\ncroissant_sales = [v for v in sales if v.produit == 'croissant']\nday_counts = {}\nfor v in croissant_sales:\n    day = v.jour\n    day_counts[day] = day_counts.get(day, 0) + 1\nmost_croissant_day = max(day_counts, key=lambda d: day_counts[d])\nprint(most_croissant_day)",
+  "secs": 176.4,
+  "rep": 1
+ },
+ {
+  "qid": 26,
+  "score": 0.0,
+  "valeur": "None",
+  "feedback": "Le script a échoué : ne redéfinis pas Vente : il existe déjà, appelle-le directement ; ne redéfinis pas ventes : il existe déjà, appelle-le directement",
+  "essais": 3,
+  "code": "from typing import List\n\nclass Vente:\n    def __init__(self, jour: str, produit: str, unites: int, prix_unitaire: float):\n        self.jour = jour\n        self.produit = produit\n        self.unites = unites\n        self.prix_unitaire = prix_unitaire\n\ndef jour() -> List[str]:\n    return [\"2023-01-01\", \"2023-01-02\", \"2023-01-03\"]\n\ndef ventes(jour: str | None = None) -> List[Vente]:\n    return [\n        Vente(\"2023-01-01\", \"croissant\", 30, 1.5),\n        Vente(\"2023-01-01\", \"pain au chocolat\", 120, 2.0),\n        Vente(\"2023-01-02\", \"baguette\", 50, 1.2),\n        Vente(\"2023-01-02\", \"pain au chocolat\", 80, 2.0),\n        Vente(\"2023-01-03\", \"croissant\", 40, 1.5),\n    ]\n\npain_chocolat_units = {}\nfor vente in ventes():\n    if vente.produit == \"pain au chocolat\":\n        pain_chocolat_units[vente.jour] = pain_chocolat_units.get(vente.jour, 0) + vente.unites\n\ncount = sum(1 for total in pain_chocolat_units.values() if total > 100)\nprint(count)",
+  "secs": 189.7,
+  "rep": 1
+ },
+ {
+  "qid": 24,
+  "score": 1.0,
+  "valeur": "'124.4'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "all_ventes = ventes()\nventes_pain = [v for v in all_ventes if v.produit == 'pain au chocolat']\ntotal_units = sum(v.unites for v in ventes_pain)\ncount = len(ventes_pain)\nif count == 0:\n    avg = 0\nelse:\n    avg = total_units / count\navg_rounded = round(avg, 1)\nprint(avg_rounded)",
+  "secs": 54.5,
+  "rep": 1
+ },
+ {
+  "qid": 27,
+  "score": 1.0,
+  "valeur": "'665.75'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = sum(v.unites * v.prix_unitaire for v in ventes('2026-12-01'))\nprint(f\"{total:.2f}\")",
+  "secs": 55.7,
+  "rep": 2
+ },
+ {
+  "qid": 40,
+  "score": 1.0,
+  "valeur": "'pain au chocolat'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "sales = ventes()\nrevenue = {}\nfor v in sales:\n    revenue[v.produit] = revenue.get(v.produit, 0) + v.unites * v.prix_unitaire\nproduct = min(revenue, key=lambda p: revenue[p])\nprint(product)",
+  "secs": 55.7,
+  "rep": 2
+ },
+ {
+  "qid": 17,
+  "score": 1.0,
+  "valeur": "'4'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "count = 0\nfor v in ventes():\n    if v.produit == 'baguette' and v.unites > 300:\n        count += 1\nprint(count)",
+  "secs": 45.7,
+  "rep": 2
+ },
+ {
+  "qid": 8,
+  "score": 1.0,
+  "valeur": "'3'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "dates = jours()\ncnt = 0\nfor jour in dates:\n    ventes_jour = ventes(jour)\n    total = sum(v.unites for v in ventes_jour if v.produit == 'croissant')\n    if total > 130:\n        cnt += 1\nprint(cnt)",
+  "secs": 61.4,
+  "rep": 2
+ },
+ {
+  "qid": 34,
+  "score": 1.0,
+  "valeur": "'605'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List, Literal\n\ndef main():\n    ventes_list = ventes('2026-12-04')\n    total = sum(v.unites for v in ventes_list)\n    print(total)\n\nif __name__ == \"__main__\":\n    main()",
+  "secs": 46.1,
+  "rep": 2
+ },
+ {
+  "qid": 3,
+  "score": 1.0,
+  "valeur": "'2026-12-03'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from collections import defaultdict\n\n# Récupérer toutes les ventes\ntoutes_ventes = ventes()\n\n# Compter les croissants vendus par jour\ncomptage = defaultdict(int)\nfor vente in toutes_ventes:\n    if vente.produit == 'croissant':\n        comptage[vente.jour] += vente.unites\n\n# Trouver le jour avec le plus petit nombre de croissants vendus\njour_min = min(comptage, key=lambda jour: comptage[jour])\nprint(jour_min)",
+  "secs": 60.2,
+  "rep": 2
+ },
+ {
+  "qid": 41,
+  "score": 1.0,
+  "valeur": "'1.276'",
+  "feedback": "Correct.",
+  "essais": 3,
+  "code": "ventes_list = ventes()\nca_total = sum(v.prix_unitaire * v.unites for v in ventes_list)\ntotal_units = sum(v.unites for v in ventes_list)\navg_price = ca_total / total_units\nprint(f\"{avg_price:.3f}\")",
+  "secs": 164.7,
+  "rep": 2
+ },
+ {
+  "qid": 29,
+  "score": 1.0,
+  "valeur": "'683.0'",
+  "feedback": "Correct.",
+  "essais": 2,
+  "code": "total = sum(v.prix_unitaire * v.unites for v in ventes('2026-12-02'))\nprint(round(total, 2))",
+  "secs": 96.2,
+  "rep": 2
+ },
+ {
+  "qid": 9,
+  "score": 1.0,
+  "valeur": "'1655'",
+  "feedback": "Correct.",
+  "essais": 2,
+  "code": "def main():\n    ventes_list = ventes()\n    total = sum(v.unites for v in ventes_list if v.produit == 'baguette')\n    print(total)\n\nif __name__ == \"__main__\":\n    main()",
+  "secs": 78.3,
+  "rep": 2
+ },
+ {
+  "qid": 4,
+  "score": 1.0,
+  "valeur": "'24.6'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "import sys\n\n# Récupérer toutes les ventes de la période\nventes_toutes = ventes()\n\n# Calculer le chiffre d'affaires des croissants\ncroissants = [v for v in ventes_toutes if v.produit == 'croissant']\nrevenue_croissants = sum(v.unites * v.prix_unitaire for v in croissants)\n\n# Calculer le chiffre d'affaires total\nchiffre_affaires_total = sum(v.unites * v.prix_unitaire for v in ventes_toutes)\n\n# Calculer la part en pourcentage\npart_croissants = (revenue_croissants / chiffre_affaires_total) * 100\n\n# Afficher le résultat avec une décimale\nprint(round(part_croissants, 1))",
+  "secs": 65.7,
+  "rep": 2
+ },
+ {
+  "qid": 38,
+  "score": 1.0,
+  "valeur": "'2026-12-03'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "days = jours()\nif days:\n    min_day = None\n    min_total = float('inf')\n    for d in days:\n        sales = ventes(d)\n        total = sum(v.unites * v.prix_unitaire for v in sales)\n        if total < min_total:\n            min_total = total\n            min_day = d\n    print(min_day)\nelse:\n    print(\"\")",
+  "secs": 55.1,
+  "rep": 2
+ },
+ {
+  "qid": 13,
+  "score": 1.0,
+  "valeur": "'51.9%'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List, Literal\n\n# Assuming the functions are already defined in the interpreter\n# days = jours()  # not needed for this calculation\n# sales = ventes()  # all sales\n\n# Compute total revenue\ntotal_revenue = 0.0\nbaguette_revenue = 0.0\n\nfor vente in ventes(jour=None):\n    total_revenue += vente.prix_unitaire * vente.unites\n    if vente.produit == 'baguette':\n        baguette_revenue += vente.prix_unitaire * vente.unites\n\npercentage = (baguette_revenue / total_revenue) * 100\npercentage_rounded = round(percentage, 1)\n\nprint(f\"{percentage_rounded:.1f}%\")",
+  "secs": 65.1,
+  "rep": 2
+ },
+ {
+  "qid": 22,
+  "score": 1.0,
+  "valeur": "'23.6'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List\n\ndef main():\n    ventes_list = ventes()\n    total = sum(v.unites * v.prix_unitaire for v in ventes_list)\n    pain = sum(v.unites * v.prix_unitaire for v in ventes_list if v.produit == 'pain au chocolat')\n    percentage = (pain / total) * 100\n    print(f\"{percentage:.1f}\")\n\nif __name__ == \"__main__\":\n    main()",
+  "secs": 58.8,
+  "rep": 2
+ },
+ {
+  "qid": 30,
+  "score": 1.0,
+  "valeur": "'535'",
+  "feedback": "Correct.",
+  "essais": 2,
+  "code": "total = sum(v.unites for v in ventes('2026-12-02'))\nprint(total)",
+  "secs": 65.8,
+  "rep": 2
+ },
+ {
+  "qid": 19,
+  "score": 1.0,
+  "valeur": "'901.90'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = sum(v.unites * v.prix_unitaire for v in ventes() if v.produit == \"pain au chocolat\")\nprint(f\"{total:.2f}\")",
+  "secs": 53.5,
+  "rep": 2
+ },
+ {
+  "qid": 25,
+  "score": 1.0,
+  "valeur": "'52.7'",
+  "feedback": "Correct.",
+  "essais": 2,
+  "code": "sales = ventes()\npain_chocolat_sales = [v for v in sales if v.produit == 'pain au chocolat']\nif not pain_chocolat_sales:\n    print(\"No pain au chocolat sales\")\nelse:\n    best_units = max(v.unites for v in pain_chocolat_sales)\n    avg_units = sum(v.unites for v in pain_chocolat_sales) / len(pain_chocolat_sales)\n    percentage = ((best_units - avg_units) / avg_units) * 100\n    print(f\"{percentage:.1f}\")",
+  "secs": 142.6,
+  "rep": 2
+ },
+ {
+  "qid": 31,
+  "score": 1.0,
+  "valeur": "'649.55'",
+  "feedback": "Correct.",
+  "essais": 3,
+  "code": "total = sum(v.unites * v.prix_unitaire for v in ventes('2026-12-03'))\nprint(f\"{total:.2f}\")",
+  "secs": 195.5,
+  "rep": 2
+ },
+ {
+  "qid": 32,
+  "score": 1.0,
+  "valeur": "'515'",
+  "feedback": "Correct.",
+  "essais": 2,
+  "code": "total = sum(v.unites for v in ventes('2026-12-03'))\nprint(total)",
+  "secs": 101.4,
+  "rep": 2
+ },
+ {
+  "qid": 16,
+  "score": 0.0,
+  "valeur": "None",
+  "feedback": "Le script a échoué : ne redéfinis pas Vente : il existe déjà, appelle-le directement ; ne redéfinis pas jours : il existe déjà, appelle-le directement ; ne redéfinis pas ventes : il existe déjà, appelle-le directement",
+  "essais": 3,
+  "code": "from typing import List, Literal\n\nclass Vente:\n    def __init__(self, jour: str, produit: Literal['croissant', 'baguette', 'pain au chocolat'], unites: int, prix_unitaire: float):\n        self.jour = jour\n        self.produit = produit\n        self.unites = unites\n        self.prix_unitaire = prix_unitaire\n\ndef jours() -> List[str]:\n    return [\"2023-01-01\", \"2023-01-02\", \"2023-01-03\"]\n\ndef ventes(jour: str | None = None) -> List[Vente]:\n    return []\n\ndef calculate_percent():\n    all_ventes = ventes()\n    baguettes = [v for v in all_ventes if v.produit == 'baguette']\n    if not baguettes:\n        return 0.0\n    best_baguette = max(baguettes, key=lambda v: v.unites)\n    total_units = sum(v.unites for v in all_ventes)\n    total_days = len(jours())\n    avg_daily = total_units / total_days if total_days else 0.0\n    excess = best_baguette.unites - avg_daily\n    percent = (excess / avg_daily) * 100 if avg_daily != 0 else 0.0\n    return round(percent, 1)\n\npercent = calculate_percent()\nprint(percent)",
+  "secs": 208.8,
+  "rep": 2
+ },
+ {
+  "qid": 2,
+  "score": 1.0,
+  "valeur": "'2026-12-05'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List, Literal\n\n# Récupère toutes les ventes\ntoutes_ventes = ventes()\n\n# Compte le nombre de croissants vendus chaque jour\ncomptage = {}\nfor vente in toutes_ventes:\n    if vente.produit == 'croissant':\n        jour = vente.jour\n        comptage[jour] = comptage.get(jour, 0) + vente.unites\n\n# Trouve le jour avec le plus grand nombre de croissants\njour_max = max(comptage, key=lambda jour: comptage[jour])\n\n# La réponse est le jour le plus vendu de croissants\nprint(jour_max)",
+  "secs": 66.0,
+  "rep": 2
+ },
+ {
+  "qid": 26,
+  "score": 1.0,
+  "valeur": "'3'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "import sys\n\n# Récupérer la liste de tous les jours\njours_list = jours()\n\n# Initialiser le compteur\nnombre_jours = 0\n\n# Parcourir chaque jour\nfor jour in jours_list:\n    # Récupérer les ventes pour ce jour\n    ventes_jour = ventes(jour)\n    for vente in ventes_jour:\n        if vente.produit == 'pain au chocolat' and vente.unites > 100:\n            nombre_jours += 1\n            break  # Un jour suffit, on compte une fois\n\nprint(nombre_jours)",
+  "secs": 63.5,
+  "rep": 2
+ },
+ {
+  "qid": 24,
+  "score": 1.0,
+  "valeur": "'124.4'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List\n\ntotal_units = 0\ncount = 0\n\nfor vente in ventes():\n    if vente.produit == 'pain au chocolat':\n        total_units += vente.unites\n        count += 1\n\nif count == 0:\n    avg = 0.0\nelse:\n    avg = total_units / count\n\nprint(f\"{avg:.1f}\")",
+  "secs": 44.2,
+  "rep": 2
+ },
+ {
+  "qid": 27,
+  "score": 1.0,
+  "valeur": "'665.75'",
+  "feedback": "Correct.",
+  "essais": 3,
+  "code": "sales = ventes(None)\ntarget_day = '2026-12-01'\ntotal = sum(v.prix_unitaire * v.unites for v in sales if v.jour == target_day)\nprint(f\"{total:.2f}\")",
+  "secs": 130.3,
+  "rep": 3
+ },
+ {
+  "qid": 40,
+  "score": 1.0,
+  "valeur": "'pain au chocolat'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from collections import defaultdict\n\n# Récupérer toutes les ventes sur toute la période\nventes_liste = ventes()\n\n# Calculer le chiffre d'affaires total par produit\nchiffres_affaires = defaultdict(float)\nfor vente in ventes_liste:\n    chiffres_affaires[vente.produit] += vente.prix_unitaire * vente.unites\n\n# Trouver le produit avec le chiffre d'affaires le plus faible\nproduit_min = min(chiffres_affaires, key=lambda p: chiffres_affaires[p])\n\nprint(produit_min)",
+  "secs": 62.1,
+  "rep": 3
+ },
+ {
+  "qid": 17,
+  "score": 1.0,
+  "valeur": "'4'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List\n\ndef main():\n    ventes_list = ventes()\n    count = sum(1 for v in ventes_list if v.produit == 'baguette' and v.unites > 300)\n    print(count)\n\nif __name__ == \"__main__\":\n    main()",
+  "secs": 53.7,
+  "rep": 3
+ },
+ {
+  "qid": 8,
+  "score": 1.0,
+  "valeur": "'3'",
+  "feedback": "Correct.",
+  "essais": 2,
+  "code": "from typing import List, Literal\n\ndef main():\n    ventes_list = ventes(jour=None)\n    croissant_counts = {}\n    for vente in ventes_list:\n        if vente.produit == 'croissant':\n            jour = vente.jour\n            croissant_counts[jour] = croissant_counts.get(jour, 0) + vente.unites\n    count = sum(1 for total in croissant_counts.values() if total > 130)\n    print(count)\n\nif __name__ == \"__main__\":\n    main()",
+  "secs": 107.8,
+  "rep": 3
+ },
+ {
+  "qid": 34,
+  "score": 1.0,
+  "valeur": "'605'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List, Literal\n\ndef main():\n    ventes_list = ventes('2026-12-04')\n    total = sum(v.unites for v in ventes_list)\n    print(total)\n\nif __name__ == \"__main__\":\n    main()",
+  "secs": 61.5,
+  "rep": 3
+ },
+ {
+  "qid": 3,
+  "score": 1.0,
+  "valeur": "'2026-12-03'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "all_ventes = ventes()\ncroissant_counts = {}\nfor vente in all_ventes:\n    if vente.produit == 'croissant':\n        croissant_counts[vente.jour] = croissant_counts.get(vente.jour, 0) + vente.unites\nmin_day = min(croissant_counts, key=lambda d: croissant_counts[d])\nprint(min_day)",
+  "secs": 56.1,
+  "rep": 3
+ },
+ {
+  "qid": 41,
+  "score": 1.0,
+  "valeur": "'1.276'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List\n\ntotal_units = sum(v.unites for v in ventes())\ntotal_ca = sum(v.prix_unitaire * v.unites for v in ventes())\naverage = total_ca / total_units\nprint(f\"{average:.3f}\")",
+  "secs": 60.7,
+  "rep": 3
+ },
+ {
+  "qid": 29,
+  "score": 1.0,
+  "valeur": "'683.00'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = sum(v.unites * v.prix_unitaire for v in ventes('2026-12-02'))\nprint(f\"{total:.2f}\")",
+  "secs": 43.0,
+  "rep": 3
+ },
+ {
+  "qid": 9,
+  "score": 1.0,
+  "valeur": "'1655'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List\n\ndef main():\n    ventes_list = ventes()\n    total_baguettes = sum(v.unites for v in ventes_list if v.produit == 'baguette')\n    print(total_baguettes)\n\nmain()",
+  "secs": 59.6,
+  "rep": 3
+ },
+ {
+  "qid": 4,
+  "score": 1.0,
+  "valeur": "'24.554574429176025'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List\n\n# Assumptions: Vente is defined elsewhere with fields jour, produit, unites, prix_unitaire\nall_sales = ventes()\ntotal_revenue = sum(v.prix_unitaire * v.unites for v in all_sales)\ncroissant_revenue = sum(v.prix_unitaire * v.unites for v in all_sales if v.produit == 'croissant')\npercentage = (croissant_revenue / total_revenue) * 100\nprint(percentage)",
+  "secs": 61.2,
+  "rep": 3
+ },
+ {
+  "qid": 38,
+  "score": 1.0,
+  "valeur": "'2026-12-03'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "import sys\n\n# Récupérer toutes les ventes (tout le mois)\nventes_liste = ventes()\n\n# Calculer le chiffre d'affaires total par jour\nchiffre_affaires = {}\nfor vente in ventes_liste:\n    jour = vente.jour\n    unites = vente.unites\n    prix = vente.prix_unitaire\n    chiffre_affaires[jour] = chiffre_affaires.get(jour, 0) + unites * prix\n\n# Trouver le jour avec le chiffre d'affaires le plus faible\njour_min = min(chiffre_affaires, key=lambda k: chiffre_affaires[k])\n\n# Afficher le jour avec le chiffre d'affaires le plus faible\nprint(jour_min)",
+  "secs": 63.5,
+  "rep": 3
+ },
+ {
+  "qid": 13,
+  "score": 1.0,
+  "valeur": "51.9",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List\n\n# Vente est un objet avec les attributs jour, produit, unites, prix_unitaire\n# Les fonctions fournie par l'interpréteur sont déjà définies\nall_sales = ventes()\nbaguette_sales = [v for v in all_sales if v.produit == 'baguette']\nrevenue_baguette = sum(v.unites * v.prix_unitaire for v in baguette_sales)\ntotal_revenue = sum(v.unites * v.prix_unitaire for v in all_sales)\npercent = (revenue_baguette / total_revenue) * 100\npercent = round(percent, 1)\npercent",
+  "secs": 63.5,
+  "rep": 3
+ },
+ {
+  "qid": 22,
+  "score": 1.0,
+  "valeur": "'23.6'",
+  "feedback": "Correct.",
+  "essais": 2,
+  "code": "pain_revenue = sum(v.prix_unitaire * v.unites for v in ventes() if v.produit == 'pain au chocolat')\ntotal_revenue = sum(v.prix_unitaire * v.unites for v in ventes())\npercentage = (pain_revenue / total_revenue) * 100\nprint(f\"{percentage:.1f}\")",
+  "secs": 106.9,
+  "rep": 3
+ },
+ {
+  "qid": 30,
+  "score": 1.0,
+  "valeur": "'535'",
+  "feedback": "Correct.",
+  "essais": 2,
+  "code": "ventes_list = ventes('2026-12-02')\ntotal_articles = sum(v.unites for v in ventes_list)\nprint(total_articles)",
+  "secs": 88.6,
+  "rep": 3
+ },
+ {
+  "qid": 19,
+  "score": 1.0,
+  "valeur": "'901.90'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "sales = ventes()\ntotal = sum(v.unites * v.prix_unitaire for v in sales if v.produit == 'pain au chocolat')\nprint(f\"{total:.2f}\")",
+  "secs": 47.9,
+  "rep": 3
+ },
+ {
+  "qid": 25,
+  "score": 0.0,
+  "valeur": "None",
+  "feedback": "Le script a échoué : MontyRuntimeError: NameError: name 'moyenne_journaliere' is not defined",
+  "essais": 3,
+  "code": "croissants = [v for v in ventes() if v.produit == 'croissant']\nbest_croissant = max(croissants, key=lambda v: v.unites) if croissants else None\nmoyenne = moyenne_journaliere()\nif best_croissant is None:\n    percent = 0.0\nelse:\n    if moyenne == 0:\n        percent = 0.0\n    else:\n        percent = ((best_croissant.unites - moyenne) / moyenne) * 100\npercent_rounded = round(percent, 1)\nprint(f\"{percent_rounded:.1f}\")",
+  "secs": 196.5,
+  "rep": 3
+ },
+ {
+  "qid": 31,
+  "score": 1.0,
+  "valeur": "'649.55'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List\n\ndef main():\n    vente = ventes('2026-12-03')\n    total = sum(v.prix_unitaire * v.unites for v in vente)\n    print(f\"{total:.2f}\")\n\nmain()",
+  "secs": 58.9,
+  "rep": 3
+ },
+ {
+  "qid": 32,
+  "score": 1.0,
+  "valeur": "'515'",
+  "feedback": "Correct.",
+  "essais": 3,
+  "code": "total_unites = sum(v.unites for v in ventes('2026-12-03'))\nprint(total_unites)",
+  "secs": 126.4,
+  "rep": 3
+ },
+ {
+  "qid": 16,
+  "score": 1.0,
+  "valeur": "'26.9'",
+  "feedback": "Correct.",
+  "essais": 2,
+  "code": "import sys\n\n# Get all dates\njours_list = jours()\n\n# Get all sales data\nall_ventes = ventes()\n\n# Filter baguette sales\nbaguette_ventes = [v for v in all_ventes if v.produit == 'baguette']\n\n# Compute total baguette units and count baguette days\ntotal_baguette_units = sum(v.unites for v in baguette_ventes)\nnum_baguette_days = len(baguette_ventes)\n\n# Average baguette daily units\nif num_baguette_days == 0:\n    avg_baguette = 0.0\nelse:\n    avg_baguette = total_baguette_units / num_baguette_days\n\n# Find best day for baguettes\nbest_day = max(baguette_ventes, key=lambda v: v.unites).jour\nbest_baguette_units = max(baguette_ventes, key=lambda v: v.unites).unites\n\n# Percentage exceed\nif avg_baguette == 0:\n    percent_exceed = 0.0\nelse:\n    percent_exceed = ((best_baguette_units - avg_baguette) / avg_baguette) * 100\n\n# Round to 1 decimal\npercent_exceed_rounded = round(percent_exceed, 1)\n\nprint(f\"{percent_exceed_rounded:.1f}\")",
+  "secs": 167.0,
+  "rep": 3
+ },
+ {
+  "qid": 2,
+  "score": 1.0,
+  "valeur": "'2026-12-05'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "import sys\nfrom typing import List\n\nsales = ventes()\ncroissant_counts = {}\nfor v in sales:\n    if v.produit == 'croissant':\n        croissant_counts[v.jour] = croissant_counts.get(v.jour, 0) + v.unites\nday = max(croissant_counts, key=lambda k: croissant_counts[k])\nprint(day)",
+  "secs": 62.9,
+  "rep": 3
+ },
+ {
+  "qid": 26,
+  "score": 1.0,
+  "valeur": "'3'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "from typing import List, Literal\n\n# Récupération de toutes les ventes\nventes_liste = ventes()\n\n# Accumulation du nombre de pains au chocolat vendus par jour\ntotal_par_jour = {}\nfor vente in ventes_liste:\n    if vente.produit == 'pain au chocolat':\n        jour = vente.jour\n        total_par_jour[jour] = total_par_jour.get(jour, 0) + vente.unites\n\n# Comptage des jours où le total est supérieur à 100\nnb_jours_sup_100 = sum(1 for total in total_par_jour.values() if total > 100)\n\nprint(nb_jours_sup_100)",
+  "secs": 60.6,
+  "rep": 3
+ },
+ {
+  "qid": 24,
+  "score": 0.0,
+  "valeur": "None",
+  "feedback": "Le script a échoué : n'importe pas Vente : il est déjà disponible, sans import ; n'importe pas ventes : il est déjà disponible, sans import",
+  "essais": 3,
+  "code": "from ventes import Vente\n\ntoutes_ventes = ventes(jour=None)\npain_chocolat = [v for v in toutes_ventes if v.produit == 'pain au chocolat']\ntotal_units = sum(v.unites for v in pain_chocolat)\nnb_jours = len(pain_chocolat)\nmoyenne = total_units / nb_jours\nprint(f\"{moyenne:.1f}\")",
+  "secs": 81.7,
+  "rep": 3
+ }
+]

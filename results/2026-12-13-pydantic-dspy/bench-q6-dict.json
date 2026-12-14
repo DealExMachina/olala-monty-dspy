@@ -1,0 +1,662 @@
+[
+ {
+  "qid": 27,
+  "score": 1.0,
+  "valeur": "'665.75'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "day = '2026-12-01'\nsales = ventes(day)\ntotal = sum(prix(p) * qty for p, qty in sales.items())\nprint(f\"{total:.2f}\")",
+  "secs": 42.4,
+  "rep": 1
+ },
+ {
+  "qid": 40,
+  "score": 1.0,
+  "valeur": "'pain au chocolat'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "revenues = {}\nfor p in produits():\n    total = 0\n    for day in jours():\n        sales = ventes(day).get(p, 0)\n        total += sales * prix(p)\n    revenues[p] = total\nproduct_min = min(revenues, key=lambda k: revenues[k])\nprint(product_min)",
+  "secs": 51.5,
+  "rep": 1
+ },
+ {
+  "qid": 17,
+  "score": 1.0,
+  "valeur": "'4'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "count = 0\nfor day in jours():\n    if ventes(day).get('baguette', 0) > 300:\n        count += 1\nprint(count)",
+  "secs": 35.6,
+  "rep": 1
+ },
+ {
+  "qid": 8,
+  "score": 1.0,
+  "valeur": "'3'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "count = 0\nfor day in jours():\n    if ventes(day).get('croissant', 0) > 130:\n        count += 1\nprint(count)",
+  "secs": 40.3,
+  "rep": 1
+ },
+ {
+  "qid": 34,
+  "score": 1.0,
+  "valeur": "'605'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = sum(ventes('2026-12-04').values())\nprint(total)",
+  "secs": 25.1,
+  "rep": 1
+ },
+ {
+  "qid": 3,
+  "score": 0.0,
+  "valeur": "None",
+  "feedback": "Le script a échoué : MontyRuntimeError: NotImplementedError: external function 'ventes' cannot suspend in this synchronous context",
+  "essais": 3,
+  "code": "days = jours()\nmin_day = min(days, key=lambda d: ventes(d).get('croissant', 0))\nprint(min_day)",
+  "secs": 127.3,
+  "rep": 1
+ },
+ {
+  "qid": 41,
+  "score": 1.0,
+  "valeur": "'1.276'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total_units = 0\ntotal_revenue = 0\nfor jour in jours():\n    ventes_jour = ventes(jour)\n    for produit, unités in ventes_jour.items():\n        total_units += unités\n        total_revenue += prix(produit) * unités\nmoyenne = total_revenue / total_units\nprint(f\"{moyenne:.3f}\")",
+  "secs": 39.0,
+  "rep": 1
+ },
+ {
+  "qid": 29,
+  "score": 1.0,
+  "valeur": "'683.00'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "day = '2026-12-02'\nsales = ventes(day)\ntotal = sum(prix(p) * qty for p, qty in sales.items())\nprint(f\"{total:.2f}\")",
+  "secs": 43.0,
+  "rep": 1
+ },
+ {
+  "qid": 9,
+  "score": 1.0,
+  "valeur": "'1655'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = sum(ventes(d)['baguette'] for d in jours())\nprint(total)",
+  "secs": 32.2,
+  "rep": 1
+ },
+ {
+  "qid": 4,
+  "score": 1.0,
+  "valeur": "'24.6'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "days = jours()\ntotal_rev = 0\nfor day in days:\n    day_sales = ventes(day)\n    day_rev = 0\n    for prod, units in day_sales.items():\n        day_rev += prix(prod) * units\n    total_rev += day_rev\n\ncroissants_rev = 0\nfor day in days:\n    croissants_rev += ventes(day).get('croissant', 0) * prix('croissant')\n\nshare = (croissants_rev / total_rev) * 100 if total_rev != 0 else 0\nprint(f\"{share:.1f}\")",
+  "secs": 59.5,
+  "rep": 1
+ },
+ {
+  "qid": 38,
+  "score": 1.0,
+  "valeur": "'2026-12-03'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "days = jours()\nmin_day = None\nmin_revenue = float('inf')\nfor day in days:\n    revenue = 0.0\n    for product, qty in ventes(day).items():\n        revenue += prix(product) * qty\n    if revenue < min_revenue:\n        min_revenue = revenue\n        min_day = day\nprint(min_day)",
+  "secs": 30.6,
+  "rep": 1
+ },
+ {
+  "qid": 13,
+  "score": 0.0,
+  "valeur": "'100.0'",
+  "feedback": "Faux : attendu 51.9, le script a renvoyé '100.0'.",
+  "essais": 1,
+  "code": "baguette_total = 0\ntotal_revenue = 0\nfor jour in jours():\n    ventes_jour = ventes(jour)\n    for prod, qty in ventes_jour.items():\n        prix_prod = prix(prod)\n        baguette_total += qty * prix_prod\n        total_revenue += qty * prix_prod\npercentage = (baguette_total / total_revenue) * 100\nprint(f\"{percentage:.1f}\")",
+  "secs": 59.0,
+  "rep": 1
+ },
+ {
+  "qid": 22,
+  "score": 1.0,
+  "valeur": "'23.6%'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "products = produits()\npain_chocolat = None\nfor p in products:\n    if p == \"pain au chocolat\":\n        pain_chocolat = p\n        break\n\ntotal_rev = 0\npain_rev = 0\nfor day in jours():\n    day_rev = 0\n    for prod, qty in ventes(day).items():\n        day_rev += prix(prod) * qty\n    total_rev += day_rev\n    if pain_chocolat in ventes(day):\n        rev = 0\n        for prod, qty in ventes(day).items():\n            if prod == pain_chocolat:\n                rev += prix(prod) * qty\n        pain_rev += rev\n\npercentage = (pain_rev / total_rev) * 100 if total_rev != 0 else 0\nprint(f\"{percentage:.1f}%\")",
+  "secs": 65.7,
+  "rep": 1
+ },
+ {
+  "qid": 30,
+  "score": 1.0,
+  "valeur": "'535'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = sum(ventes('2026-12-02').values())\nprint(total)",
+  "secs": 18.5,
+  "rep": 1
+ },
+ {
+  "qid": 19,
+  "score": 0.0,
+  "valeur": "'622.00'",
+  "feedback": "Faux : attendu 901.9, le script a renvoyé '622.00'.",
+  "essais": 1,
+  "code": "total = 0\nfor jour in jours():\n    total += ventes(jour).get('pain au chocolat', 0)\nprint(f\"{total:.2f}\")",
+  "secs": 40.6,
+  "rep": 1
+ },
+ {
+  "qid": 25,
+  "score": 1.0,
+  "valeur": "'52.73311897106109'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "best_sales = 0\nbest_day = None\nfor day in jours():\n    sales = ventes(day).get('pain au chocolat', 0)\n    if sales > best_sales:\n        best_sales = sales\n        best_day = day\n\navg = sum(ventes(day).get('pain au chocolat', 0) for day in jours()) / len(jours())\n\npercent = ((best_sales - avg) / avg) * 100\nprint(percent)",
+  "secs": 51.9,
+  "rep": 1
+ },
+ {
+  "qid": 31,
+  "score": 1.0,
+  "valeur": "'649.55'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "day = '2026-12-03'\nsales = ventes(day)\ntotal = 0.0\nfor prod, qty in sales.items():\n    total += prix(prod) * qty\nprint(round(total, 2))",
+  "secs": 59.0,
+  "rep": 1
+ },
+ {
+  "qid": 32,
+  "score": 1.0,
+  "valeur": "'515'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = sum(ventes('2026-12-03').values())\nprint(total)",
+  "secs": 57.1,
+  "rep": 1
+ },
+ {
+  "qid": 16,
+  "score": 1.0,
+  "valeur": "'26.9'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "best_day = None\nmax_sales = -1\nfor day in jours():\n    sales = ventes(day).get('baguette', 0)\n    if sales > max_sales:\n        max_sales = sales\n        best_day = day\navg = sum(ventes(d).get('baguette', 0) for d in jours()) / len(jours())\npercent = ((max_sales - avg) / avg) * 100\nprint(round(percent, 1))",
+  "secs": 58.4,
+  "rep": 1
+ },
+ {
+  "qid": 2,
+  "score": 1.0,
+  "valeur": "'2026-12-05'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "days = jours()\nmax_day = None\nmax_sales = -1\nfor day in days:\n    sales = ventes(day).get('croissant', 0)\n    if sales > max_sales:\n        max_sales = sales\n        max_day = day\nprint(max_day)",
+  "secs": 27.6,
+  "rep": 1
+ },
+ {
+  "qid": 26,
+  "score": 1.0,
+  "valeur": "'3'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "count = 0\nfor day in jours():\n    if ventes(day).get('pain au chocolat', 0) > 100:\n        count += 1\nprint(count)",
+  "secs": 26.1,
+  "rep": 1
+ },
+ {
+  "qid": 24,
+  "score": 1.0,
+  "valeur": "'124.4'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "days = jours()\ntotal = 0\nfor d in days:\n    total += ventes(d).get('pain au chocolat', 0)\naverage = total / len(days)\nprint(round(average, 1))",
+  "secs": 21.7,
+  "rep": 1
+ },
+ {
+  "qid": 27,
+  "score": 1.0,
+  "valeur": "'665.75'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "day = '2026-12-01'\nsales = ventes(day)\ntotal = sum(prix(p) * sales[p] for p in sales)\nprint(round(total, 2))",
+  "secs": 43.5,
+  "rep": 2
+ },
+ {
+  "qid": 40,
+  "score": 1.0,
+  "valeur": "'pain au chocolat'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total_rev = {}\nfor jour in jours():\n    ventes_jour = ventes(jour)\n    for produit, quantite in ventes_jour.items():\n        total_rev[produit] = total_rev.get(produit, 0) + quantite\nproduit_min = min(total_rev, key=lambda k: total_rev[k])\nprint(produit_min)",
+  "secs": 39.7,
+  "rep": 2
+ },
+ {
+  "qid": 17,
+  "score": 1.0,
+  "valeur": "'4'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "count = 0\nfor day in jours():\n    if ventes(day).get('baguette', 0) > 300:\n        count += 1\nprint(count)",
+  "secs": 38.1,
+  "rep": 2
+ },
+ {
+  "qid": 8,
+  "score": 1.0,
+  "valeur": "'3'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "count = 0\nfor jour in jours():\n    if ventes(jour).get('croissant', 0) > 130:\n        count += 1\nprint(count)",
+  "secs": 50.4,
+  "rep": 2
+ },
+ {
+  "qid": 34,
+  "score": 1.0,
+  "valeur": "'605'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = sum(ventes('2026-12-04').values())\nprint(total)",
+  "secs": 47.6,
+  "rep": 2
+ },
+ {
+  "qid": 3,
+  "score": 1.0,
+  "valeur": "'2026-12-03'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "min_day = None\nmin_sales = float('inf')\nfor day in jours():\n    sales = ventes(day).get('croissant', 0)\n    if sales < min_sales:\n        min_sales = sales\n        min_day = day\nprint(min_day)",
+  "secs": 32.0,
+  "rep": 2
+ },
+ {
+  "qid": 41,
+  "score": 1.0,
+  "valeur": "'1.276'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total_units = 0\ntotal_revenue = 0.0\nfor jour in jours():\n    ventes_jour = ventes(jour)\n    for produit, unités in ventes_jour.items():\n        total_units += unités\n        total_revenue += prix(produit) * unités\nmoyenne = total_revenue / total_units if total_units else 0\nprint(f\"{moyenne:.3f}\")",
+  "secs": 54.5,
+  "rep": 2
+ },
+ {
+  "qid": 29,
+  "score": 0.0,
+  "valeur": "'535.00'",
+  "feedback": "Faux : attendu 683.0, le script a renvoyé '535.00'.",
+  "essais": 1,
+  "code": "total = sum(ventes('2026-12-02').values())\nprint(\"{:.2f}\".format(total))",
+  "secs": 28.3,
+  "rep": 2
+ },
+ {
+  "qid": 9,
+  "score": 1.0,
+  "valeur": "'1655'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = 0\nfor day in jours():\n    total += ventes(day).get('baguette', 0)\nprint(total)",
+  "secs": 44.0,
+  "rep": 2
+ },
+ {
+  "qid": 4,
+  "score": 1.0,
+  "valeur": "'24.6'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total_rev = 0\ncroissants_rev = 0\nfor day in jours():\n    day_sales = ventes(day)\n    for prod, units in day_sales.items():\n        price = prix(prod)\n        total_rev += units * price\n        if prod == \"croissant\":\n            croissants_rev += units * price\nif total_rev == 0:\n    proportion = 0\nelse:\n    proportion = (croissants_rev / total_rev) * 100\nproportion = round(proportion, 1)\nprint(proportion)",
+  "secs": 60.5,
+  "rep": 2
+ },
+ {
+  "qid": 38,
+  "score": 1.0,
+  "valeur": "'2026-12-03'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "days = jours()\nmin_day = None\nmin_rev = float('inf')\nfor day in days:\n    rev = sum(prix(p) * qty for p, qty in ventes(day).items())\n    if rev < min_rev:\n        min_rev = rev\n        min_day = day\nprint(min_day)",
+  "secs": 33.2,
+  "rep": 2
+ },
+ {
+  "qid": 13,
+  "score": 0.0,
+  "valeur": "'13.2%'",
+  "feedback": "Faux : attendu 51.9, le script a renvoyé '13.2%'.",
+  "essais": 1,
+  "code": "# Calcul du chiffre d'affaires total sur la période\ntotal_revenue = 0\nfor jour in jours():\n    ventes_jour = ventes(jour)\n    revenue_jour = sum(prix(p) * unit for p, unit in ventes_jour.items())\n    total_revenue += revenue_jour\n\n# Baguette: unités vendues le 2026-12-05 et revenu\nbaguette_units = ventes('2026-12-05').get('baguette', 0)\nbaguette_revenue = sum(prix(p) * unit for p, unit in ventes('2026-12-05').items() if p == 'baguette')\nshare = baguette_revenue / total_revenue * 100 if total_revenue != 0 else 0\nprint(f\"{share:.1f}%\")",
+  "secs": 64.3,
+  "rep": 2
+ },
+ {
+  "qid": 22,
+  "score": 0.0,
+  "valeur": "'100.0'",
+  "feedback": "Faux : attendu 23.6, le script a renvoyé '100.0'.",
+  "essais": 1,
+  "code": "total_revenue = 0.0\nrevenue_pain = 0.0\n\nfor produit in produits():\n    prix_p = prix(produit)\n    for jour in jours():\n        ventes_jour = ventes(jour)\n        if produit in ventes_jour:\n            total_qty = ventes_jour[produit]\n            revenue_pain += prix_p * total_qty\n            total_revenue += prix_p * total_qty\n\npercentage = (revenue_pain / total_revenue) * 100 if total_revenue != 0 else 0\nprint(f\"{percentage:.1f}\")",
+  "secs": 61.8,
+  "rep": 2
+ },
+ {
+  "qid": 30,
+  "score": 1.0,
+  "valeur": "'535'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = sum(ventes('2026-12-02').values())\nprint(total)",
+  "secs": 49.8,
+  "rep": 2
+ },
+ {
+  "qid": 19,
+  "score": 0.0,
+  "valeur": "'622.00'",
+  "feedback": "Faux : attendu 901.9, le script a renvoyé '622.00'.",
+  "essais": 1,
+  "code": "total = sum(ventes(jour)['pain au chocolat'] for jour in jours())\nprint(f\"{total:.2f}\")",
+  "secs": 50.5,
+  "rep": 2
+ },
+ {
+  "qid": 25,
+  "score": 1.0,
+  "valeur": "'52.7'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "days = jours()\nproduct = \"pain au chocolat\"\nsales = {}\nfor day in days:\n    sales[day] = ventes(day)[product]\nbest_day = max(sales, key=lambda d: sales[d])\nbest_sales = sales[best_day]\ntotal = sum(sales.values())\naverage = total / len(days)\npercent = ((best_sales - average) / average) * 100\nprint(f\"{percent:.1f}\")",
+  "secs": 60.9,
+  "rep": 2
+ },
+ {
+  "qid": 31,
+  "score": 1.0,
+  "valeur": "'649.55'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "day = '2026-12-03'\nsales = ventes(day)\ntotal = sum(prix(p) * ventes(day)[p] for p in produits())\nprint(f\"{total:.2f}\")",
+  "secs": 49.3,
+  "rep": 2
+ },
+ {
+  "qid": 32,
+  "score": 1.0,
+  "valeur": "'515'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = sum(ventes('2026-12-03').values())\nprint(total)",
+  "secs": 21.4,
+  "rep": 2
+ },
+ {
+  "qid": 16,
+  "score": 1.0,
+  "valeur": "'26.888217522658607'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "days = jours()\nbest_day = None\nmax_sales = -1\nfor day in days:\n    sales = ventes(day).get('baguette', 0)\n    if sales > max_sales:\n        max_sales = sales\n        best_day = day\ntotal_baguette = 0\nfor day in days:\n    total_baguette += ventes(day).get('baguette', 0)\navg = total_baguette / len(days)\npercent = ((max_sales - avg) / avg) * 100\nprint(percent)",
+  "secs": 59.7,
+  "rep": 2
+ },
+ {
+  "qid": 2,
+  "score": 1.0,
+  "valeur": "'2026-12-05'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "days = jours()\nmax_croissant = -1\nmax_day = \"\"\nfor day in days:\n    sales = ventes(day).get('croissant', 0)\n    if sales > max_croissant:\n        max_croissant = sales\n        max_day = day\nprint(max_day)",
+  "secs": 33.9,
+  "rep": 2
+ },
+ {
+  "qid": 26,
+  "score": 1.0,
+  "valeur": "'3'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "count = 0\nfor day in jours():\n    if ventes(day).get('pain au chocolat', 0) > 100:\n        count += 1\nprint(count)",
+  "secs": 31.4,
+  "rep": 2
+ },
+ {
+  "qid": 24,
+  "score": 1.0,
+  "valeur": "'124.4'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = 0\nfor day in jours():\n    total += ventes(day).get('pain au chocolat', 0)\naverage = total / len(jours())\nprint(round(average, 1))",
+  "secs": 28.1,
+  "rep": 2
+ },
+ {
+  "qid": 27,
+  "score": 1.0,
+  "valeur": "'665.75'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "day = '2026-12-01'\nsales = ventes(day)\ntotal = sum(prix(p) * qty for p, qty in sales.items())\nprint(f\"{total:.2f}\")",
+  "secs": 40.5,
+  "rep": 3
+ },
+ {
+  "qid": 40,
+  "score": 1.0,
+  "valeur": "'pain au chocolat'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "revenue = {}\nfor day in jours():\n    sales = ventes(day)\n    for prod, units in sales.items():\n        price = prix(prod)\n        revenue[prod] = revenue.get(prod, 0) + units * price\nmin_product = min(revenue, key=lambda k: revenue[k])\nprint(min_product)",
+  "secs": 60.7,
+  "rep": 3
+ },
+ {
+  "qid": 17,
+  "score": 1.0,
+  "valeur": "'4'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "days = jours()\ncount = 0\nfor day in days:\n    if ventes(day).get('baguette', 0) > 300:\n        count += 1\nprint(count)",
+  "secs": 39.4,
+  "rep": 3
+ },
+ {
+  "qid": 8,
+  "score": 1.0,
+  "valeur": "'3'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "count = 0\nfor jour in jours():\n    if ventes(jour).get('croissant', 0) > 130:\n        count += 1\nprint(count)",
+  "secs": 34.1,
+  "rep": 3
+ },
+ {
+  "qid": 34,
+  "score": 1.0,
+  "valeur": "'605'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = sum(ventes('2026-12-04').values())\nprint(total)",
+  "secs": 12.9,
+  "rep": 3
+ },
+ {
+  "qid": 3,
+  "score": 1.0,
+  "valeur": "'2026-12-03'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "days = jours()\nmin_day = None\nmin_sales = float('inf')\nfor day in days:\n    sales = ventes(day).get('croissant', 0)\n    if sales < min_sales:\n        min_sales = sales\n        min_day = day\nprint(min_day)",
+  "secs": 17.3,
+  "rep": 3
+ },
+ {
+  "qid": 41,
+  "score": 1.0,
+  "valeur": "'1.276'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "days = jours()\nca_total = 0\ntotal_units = 0\nfor day in jours():\n    sales = ventes(day)\n    for prod, unit in sales.items():\n        total_units += unit\n        ca_total += unit * prix(prod)\nif total_units == 0:\n    avg = 0\nelse:\n    avg = ca_total / total_units\nprint(round(avg, 3))",
+  "secs": 54.8,
+  "rep": 3
+ },
+ {
+  "qid": 29,
+  "score": 1.0,
+  "valeur": "'683.00'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "day = '2026-12-02'\nsales = ventes(day)\nrevenue = sum(sales[p] * prix(p) for p in sales)\nprint(f\"{revenue:.2f}\")",
+  "secs": 33.6,
+  "rep": 3
+ },
+ {
+  "qid": 9,
+  "score": 1.0,
+  "valeur": "'1655'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = 0\nfor jour in jours():\n    total += ventes(jour).get('baguette', 0)\nprint(total)",
+  "secs": 43.8,
+  "rep": 3
+ },
+ {
+  "qid": 4,
+  "score": 1.0,
+  "valeur": "'24.554574429176025'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total_rev = 0\nfor day in jours():\n    day_sales = ventes(day)\n    for product, units in day_sales.items():\n        total_rev += units * prix(product)\n\ncroissant_rev = 0\nfor day in jours():\n    day_sales = ventes(day)\n    croissant_units = day_sales.get('croissant', 0)\n    croissant_rev += croissant_units * prix('croissant')\n\npercentage = (croissant_rev / total_rev) * 100\nprint(percentage)",
+  "secs": 60.4,
+  "rep": 3
+ },
+ {
+  "qid": 38,
+  "score": 1.0,
+  "valeur": "'2026-12-03'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "days = jours()\nmin_day = None\nmin_total = float('inf')\nfor day in days:\n    total = sum(ventes(day)[p] * prix(p) for p in ventes(day))\n    if total < min_total:\n        min_total = total\n        min_day = day\nprint(min_day)",
+  "secs": 40.5,
+  "rep": 3
+ },
+ {
+  "qid": 13,
+  "score": 1.0,
+  "valeur": "'51.9'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total_rev = 0\nbaguette_rev = 0\nfor day in jours():\n    day_sales = ventes(day)\n    rev_day = sum(prix(p) * qty for p, qty in day_sales.items())\n    total_rev += rev_day\n    baguette_qty = day_sales.get('baguette', 0)\n    baguette_rev += baguette_qty * prix('baguette')\npercentage = (baguette_rev / total_rev) * 100\nprint(f\"{percentage:.1f}\")",
+  "secs": 63.5,
+  "rep": 3
+ },
+ {
+  "qid": 22,
+  "score": 1.0,
+  "valeur": "'23.6'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "pain = 'pain au chocolat'\ntotal_units = 0\ntotal_revenue = 0\nfor jour in jours():\n    ventes_jour = ventes(jour)\n    for prod, qty in ventes_jour.items():\n        total_units += qty\n        total_revenue += qty * prix(prod)\nrevenue_pain = 0\nfor jour in jours():\n    ventes_jour = ventes(jour)\n    revenue_pain += ventes_jour.get(pain, 0) * prix(pain)\npart = (revenue_pain / total_revenue) * 100\nprint(f\"{part:.1f}\")",
+  "secs": 65.0,
+  "rep": 3
+ },
+ {
+  "qid": 30,
+  "score": 1.0,
+  "valeur": "'535'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = sum(ventes('2026-12-02').values())\nprint(total)",
+  "secs": 16.5,
+  "rep": 3
+ },
+ {
+  "qid": 19,
+  "score": 0.0,
+  "valeur": "'622.00'",
+  "feedback": "Faux : attendu 901.9, le script a renvoyé '622.00'.",
+  "essais": 1,
+  "code": "total = 0\nfor jour in jours():\n    total += ventes(jour).get('pain au chocolat', 0)\nprint(f\"{total:.2f}\")",
+  "secs": 20.6,
+  "rep": 3
+ },
+ {
+  "qid": 25,
+  "score": 1.0,
+  "valeur": "'52.73311897106109'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "best_day = None\nbest_sales = -1\nfor jour in jours():\n    sales = ventes(jour).get('pain au chocolat', 0)\n    if sales > best_sales:\n        best_sales = sales\n        best_day = jour\n\ntotal_sales = sum(ventes(jour).get('pain au chocolat', 0) for jour in jours())\navg_daily = total_sales / len(jours())\navg_rounded = round(avg_daily, 1)\npercent = ((best_sales - avg_rounded) / avg_rounded) * 100\nprint(percent)",
+  "secs": 60.2,
+  "rep": 3
+ },
+ {
+  "qid": 31,
+  "score": 1.0,
+  "valeur": "'649.55'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "day = '2026-12-03'\nsales = ventes(day)\nrevenue = 0\nfor product, qty in sales.items():\n    revenue += qty * prix(product)\nprint(f\"{revenue:.2f}\")",
+  "secs": 39.5,
+  "rep": 3
+ },
+ {
+  "qid": 32,
+  "score": 1.0,
+  "valeur": "'515'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = sum(ventes('2026-12-03').values())\nprint(total)",
+  "secs": 31.6,
+  "rep": 3
+ },
+ {
+  "qid": 16,
+  "score": 1.0,
+  "valeur": "'26.9'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "best_sales = max(ventes(day).get('baguette', 0) for day in jours())\navg = sum(ventes(day).get('baguette', 0) for day in jours()) / len(jours())\npercent = ((best_sales - avg) / avg) * 100\nprint(round(percent, 1))",
+  "secs": 53.3,
+  "rep": 3
+ },
+ {
+  "qid": 2,
+  "score": 1.0,
+  "valeur": "'2026-12-05'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "max_croissant = -1\nday_max = ''\nfor day in jours():\n    sales = ventes(day).get('croissant', 0)\n    if sales > max_croissant:\n        max_croissant = sales\n        day_max = day\nprint(day_max)",
+  "secs": 20.1,
+  "rep": 3
+ },
+ {
+  "qid": 26,
+  "score": 1.0,
+  "valeur": "'3'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "days = jours()\ncount = 0\nfor day in days:\n    if ventes(day).get('pain au chocolat', 0) > 100:\n        count += 1\nprint(count)",
+  "secs": 26.0,
+  "rep": 3
+ },
+ {
+  "qid": 24,
+  "score": 1.0,
+  "valeur": "'124.4'",
+  "feedback": "Correct.",
+  "essais": 1,
+  "code": "total = 0\nfor day in jours():\n    total += ventes(day).get('pain au chocolat', 0)\naverage = total / len(jours())\nprint(f\"{average:.1f}\")",
+  "secs": 21.4,
+  "rep": 3
+ }
+]

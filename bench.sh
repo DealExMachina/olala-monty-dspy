@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
-# 1) DSPy optimise le prompt sur Q6  2) même programme évalué sur Q6 puis Q8  3) test apparié
+# Banc complet : isole l'effet de la quantization, de DSPy et des outils Pydantic.
+#   q6-pydantic           style pydantic, prompt optimisé par DSPy, Olala Q6   (référence)
+#   q8-pydantic           idem en Q8                                             → effet de la quantization
+#   q6-pydantic-sans-dspy idem sans démos DSPy                                   → effet de DSPy
+#   q6-dict               style dict (noms naturels), prompt optimisé par DSPy   → effet des classes Pydantic
 set -u
 cd "$(dirname "$0")"
 # llama-server compilé depuis https://github.com/OVHai-LLM/llama.cpp (branche olala-master)
@@ -20,13 +24,19 @@ serve() {  # serve <nom> <fichier gguf>
 }
 
 serve q6 Olala-v1.0-mini-7A1B-q6_k.gguf
-[ -f programme_optimise.json ] || "${PY[@]}" optimise 2>&1 | tee ab/optimise.log
-"${PY[@]}" bench --tag q6 2>&1 | tee ab/bench-q6.log
+for st in pydantic dict; do
+  [ -f "programme_$st.json" ] || "${PY[@]}" optimise --style $st 2>&1 | tee "ab/optimise-$st.log"
+done
+"${PY[@]}" bench --style pydantic --tag q6-pydantic 2>&1 | tee ab/bench-q6-pydantic.log
+"${PY[@]}" bench --style pydantic --prog aucun --tag q6-pydantic-sans-dspy 2>&1 | tee ab/bench-q6-pydantic-sans-dspy.log
+"${PY[@]}" bench --style dict --tag q6-dict 2>&1 | tee ab/bench-q6-dict.log
 kill $SRV; wait $SRV 2>/dev/null
 
 serve q8 Olala-v1.0-mini-7A1B-q8_0-safe2.gguf
-"${PY[@]}" bench --tag q8 2>&1 | tee ab/bench-q8.log
+"${PY[@]}" bench --style pydantic --tag q8-pydantic 2>&1 | tee ab/bench-q8-pydantic.log
 kill $SRV; wait $SRV 2>/dev/null
 
-"${PY[@]}" compare q6 q8 2>&1 | tee ab/compare.txt
+for pair in "q6-pydantic q8-pydantic" "q6-pydantic q6-pydantic-sans-dspy" "q6-pydantic q6-dict"; do
+  echo "===== $pair"; "${PY[@]}" compare $pair
+done 2>&1 | tee ab/compare.txt
 echo DONE

@@ -1,0 +1,18 @@
+===== q6-pydantic q8-pydantic
+q6-pydantic : 55/66 = 83%  (IC 95 % 73%–90%)
+q8-pydantic : 57/66 = 86%  (IC 95 % 76%–93%)
+
+Tentatives appariées : 66 · q6-pydantic seul juste : 5 · q8-pydantic seul juste : 7 · McNemar exact p = 0.774
+Par question (22) : q6-pydantic meilleur sur 3, q8-pydantic meilleur sur 4, égalité 15 · test du signe p = 1.000
+===== q6-pydantic q6-pydantic-sans-dspy
+q6-pydantic : 55/66 = 83%  (IC 95 % 73%–90%)
+q6-pydantic-sans-dspy : 56/66 = 85%  (IC 95 % 74%–92%)
+
+Tentatives appariées : 66 · q6-pydantic seul juste : 6 · q6-pydantic-sans-dspy seul juste : 7 · McNemar exact p = 1.000
+Par question (22) : q6-pydantic meilleur sur 4, q6-pydantic-sans-dspy meilleur sur 4, égalité 14 · test du signe p = 1.000
+===== q6-pydantic q6-dict
+q6-pydantic : 55/66 = 83%  (IC 95 % 73%–90%)
+q6-dict : 58/66 = 88%  (IC 95 % 78%–94%)
+
+Tentatives appariées : 66 · q6-pydantic seul juste : 6 · q6-dict seul juste : 9 · McNemar exact p = 0.607
+Par question (22) : q6-pydantic meilleur sur 5, q6-dict meilleur sur 5, égalité 12 · test du signe p = 1.000

@@ -1,0 +1,51 @@
+{
+  "ecrire": {
+    "traces": [],
+    "train": [],
+    "demos": [
+      {
+        "augmented": true,
+        "question": "Combien d'articles (tous produits) ont été vendus le 2026-12-05 ?",
+        "essais_precedents": "(aucun)",
+        "code": "total = sum(ventes('2026-12-05').values())\nprint(total)"
+      },
+      {
+        "augmented": true,
+        "question": "Quel jour a-t-on vendu le plus de baguettes ?",
+        "essais_precedents": "(aucun)",
+        "code": "days = jours()\nmax_day = None\nmax_sales = -1\nfor day in days:\n    sales = ventes(day).get('baguette', 0)\n    if sales > max_sales:\n        max_sales = sales\n        max_day = day\nprint(max_day)"
+      },
+      {
+        "augmented": true,
+        "question": "Combien de croissants ont été vendus au total sur la période ?",
+        "essais_precedents": "(aucun)",
+        "code": "croissant = None\nfor p in produits():\n    if p == \"croissant\":\n        croissant = p\n        break\ntotal = 0\nfor jour in jours():\n    total += ventes(jour)[croissant]\nprint(total)"
+      }
+    ],
+    "signature": {
+      "instructions": "Écris un script Python qui répond à la question sur les ventes d'une boulangerie.\nFonctions disponibles : jours() -> list[str] ; produits() -> list[str] ; ventes(jour) -> dict {produit: unités} ; prix(produit) -> float.\nLa dernière ligne du script est une expression : sa valeur est la réponse.",
+      "fields": [
+        {
+          "prefix": "Question:",
+          "description": "${question}"
+        },
+        {
+          "prefix": "Essais Precedents:",
+          "description": "scripts déjà essayés et erreurs obtenues"
+        },
+        {
+          "prefix": "Code:",
+          "description": "le script Python seul"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.15",
+      "dspy": "3.5.0",
+      "cloudpickle": "3.1"
+    }
+  }
+}

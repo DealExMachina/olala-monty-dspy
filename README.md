@@ -358,6 +358,48 @@ Trois leçons tirées en chemin :
    `lm15` parle par défaut l'API *Responses*, et llama-server y rejette les tours
    `assistant` des démos (« Cannot determine type of 'item' »).
 
+## Banc 2 : style Pydantic, avec et sans DSPy
+
+Relancé le 13/12/2026, avec les mêmes GGUF publics, le même build et les mêmes 22 questions
+de test × 3 répétitions. Quatre bras, et un seul facteur qui change par comparaison
+([détail](results/2026-12-13-pydantic-dspy/compare.txt)) :
+
+| Bras | Justes | IC 95 % | Juste au 1er essai | Essais moyens | Temps moyen |
+|---|---|---|---|---|---|
+| `q6-pydantic` (classes Pydantic + démos DSPy) | 55/66 (83 %) | 73–90 % | 53/66 | 1,09 | 44 s |
+| `q8-pydantic` | 57/66 (86 %) | 76–93 % | 56/66 | 1,05 | 43 s |
+| `q6-pydantic-sans-dspy` (même instruction, aucune démo) | 56/66 (85 %) | 74–92 % | 42/66 | 1,48 | 84 s |
+| `q6-dict` (dicts à noms naturels + démos DSPy) | 58/66 (88 %) | 78–94 % | 58/66 | 1,03 | 43 s |
+
+* **Q6 contre Q8** (style `pydantic`) : 5 contre 7 tentatives discordantes, McNemar
+  **p = 0,77**. Le verdict du premier banc tient : **le Q6 suffit**.
+* **DSPy** : la justesse *finale* ne bouge pas (p = 1,0), car sans démos Olala finit par
+  y arriver grâce aux messages d'erreur. Mais il réussit au **premier essai** 53 fois
+  au lieu de 42 (17 contre 6 discordants, McNemar **p = 0,035**). Il est aussi
+  **deux fois plus rapide** (44 s contre 84 s en moyenne, plus rapide sur 60 tentatives
+  sur 66). Sans démos, il redéfinit `Vente`, importe des modules ou invente des variables
+  (`days`), et la garde puis les relances rattrapent l'erreur.
+* **Pydantic contre dict** : pas de différence significative (6 contre 9 discordants,
+  p = 0,61). Les deux styles échouent sur des questions *différentes* (5 questions
+  chacun, test du signe p = 1,0).
+
+**Ce que les classes Pydantic ont réellement apporté.** Le type `Literal` énumère les noms
+de produits dans le prompt. Le piège de clé du premier banc (15 échecs sur 18) a disparu :
+aucune erreur de nom de produit dans ce banc. Les noms naturels des dicts le corrigent aussi,
+et c'est pourquoi `dict` remonte au même niveau. Les nouveaux échecs viennent de la forme
+*en lignes* : `ventes()` renvoie une ligne par (jour, produit), et Olala confond lignes et
+quantités :
+
+* « Combien d'articles le 2026-12-04 ? » → `len(ventes('2026-12-04'))` = 3 lignes, au lieu de 605 unités.
+* « De combien de % le meilleur jour dépasse la moyenne ? » → `len(ventes())` jours, soit 3 fois trop.
+* « CA total des pains au chocolat » → somme de toutes les lignes, sans filtre sur le produit.
+* « Combien de jours plus de 300 baguettes ? » → `for jour in ventes(): ventes(jour)` : la boucle parcourt des *lignes* au lieu de `jours()`, et le script renvoie 0 sans erreur.
+
+Le dict `{produit: unités}` par jour encode déjà l'agrégation, et la ligne Pydantic la laisse
+au modèle. Pydantic garde deux atouts : la **validation de la réponse** (`TypeAdapter`, qui
+refuse un dict ou une liste) et une **documentation générée depuis le code**, qui ne peut
+pas diverger des outils. Sur ce jeu de données, cela ne s'est pas traduit en justesse.
+
 ## Crédits
 
 * **[Olala](https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF)** (v1.0-mini-7A1B) :
