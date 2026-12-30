@@ -27,7 +27,8 @@ os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
 
 import pydantic_monty as monty
 from pydantic import BaseModel, Field
-from pydantic_ai import Agent, RunContext
+from pydantic_ai import Agent, ModelSettings, RunContext
+from pydantic_ai.exceptions import OutputTokenLimitExceeded
 from pydantic_ai.models.openai import OpenAIChatModel, OpenAIChatModelSettings
 from pydantic_ai.providers.openai import OpenAIProvider
 
@@ -44,6 +45,12 @@ INSTRUCTION_BASE = (
 
 PROVIDER = OpenAIProvider(
     base_url=os.environ.get("LOCAL_LLM_BASE_URL", "http://127.0.0.1:9932/v1"), api_key="none")
+
+# Comme olala_dspy.lm(max_tokens=4000) : sans max_tokens explicite, pydantic-ai envoie la limite
+# par défaut du serveur et Olala (réflexion + tool calls) déclenche souvent OutputTokenLimitExceeded.
+MAX_OUTPUT_TOKENS = int(os.environ.get("OLALA_MAX_OUTPUT_TOKENS", "4000"))
+MAX_OUTPUT_TOKENS_RETRY = int(os.environ.get("OLALA_MAX_OUTPUT_TOKENS_RETRY", "6000"))
+_DEMO_CODE_MAX_LINES = 18
 
 
 class Reponse(BaseModel):
@@ -86,6 +93,13 @@ def resoudre_instructions(chemin_prog: str) -> tuple[str, str, int]:
     return texte, chemin_prog, n
 
 
+def _tronquer_code_demo(code: str, max_lines: int = _DEMO_CODE_MAX_LINES) -> str:
+    lignes = code.rstrip().splitlines()
+    if len(lignes) <= max_lines:
+        return code.rstrip()
+    return "\n".join(lignes[:max_lines]) + "\n# ... (script tronqué pour le prompt)"
+
+
 def instructions_depuis_programme_from_data(data: dict) -> str:
     bloc = data["ecrire"]
     sig = bloc["signature"]["instructions"]
@@ -99,13 +113,19 @@ def instructions_depuis_programme_from_data(data: dict) -> str:
     if demos:
         corps += "\n\nExemples (question → script Python exécuté avec l'outil) :\n"
         for i, d in enumerate(demos, 1):
-            corps += f"\n--- Exemple {i}\nQuestion: {d['question']}\nScript:\n{d['code']}\n"
+            corps += (
+                f"\n--- Exemple {i}\nQuestion: {d['question']}\nScript:\n"
+                f"{_tronquer_code_demo(d['code'])}\n"
+            )
     return entete + corps
 
 
-def creer_agent(instructions: str, temperature: float = 0.3) -> Agent:
+def creer_agent(instructions: str, temperature: float = 0.3, max_tokens: int = MAX_OUTPUT_TOKENS) -> Agent:
     model = OpenAIChatModel(
-        "olala", provider=PROVIDER, settings=OpenAIChatModelSettings(temperature=temperature))
+        "olala",
+        provider=PROVIDER,
+        settings=OpenAIChatModelSettings(temperature=temperature, max_tokens=max_tokens),
+    )
     ag = Agent(model, deps_type=Deps, output_type=Reponse, retries=3, instructions=instructions)
 
     @ag.tool
@@ -123,11 +143,22 @@ def creer_agent(instructions: str, temperature: float = 0.3) -> Agent:
 async def repondre(agent: Agent, pool, question: str):
     with pool.checkout(limits=LIMITS) as session:
         deps = Deps(session=session)
-        try:
-            out = (await agent.run(question, deps=deps)).output
-            return out, "", deps
-        except Exception as e:
-            return None, f"{type(e).__name__}: {e}", deps
+        limits = (MAX_OUTPUT_TOKENS, MAX_OUTPUT_TOKENS_RETRY)
+        last_err = ""
+        for i, tok in enumerate(limits):
+            try:
+                out = (
+                    await agent.run(question, deps=deps, model_settings=ModelSettings(max_tokens=tok))
+                ).output
+                return out, "", deps
+            except OutputTokenLimitExceeded as e:
+                last_err = f"OutputTokenLimitExceeded (max_tokens={tok}): {e}"
+                if i + 1 < len(limits):
+                    continue
+                return None, last_err, deps
+            except Exception as e:
+                return None, f"{type(e).__name__}: {e}", deps
+        return None, last_err or "échec inconnu", deps
 
 
 async def evaluer(agent, pool, exemples, threads=4, titre=""):
@@ -163,7 +194,14 @@ async def cmd_bench():
     instructions, prog_label, n_demos = resoudre_instructions(chemin_prog)
     agent = creer_agent(instructions, temperature)
     _, _, test = banque()
-    print(f"{tag} : PydanticAI, programme {prog_label}, {n_demos} démo(s), temp={temperature}", flush=True)
+    if opt("--qids"):
+        qids = {int(x) for x in opt("--qids").split(",")}
+        test = [e for e in test if e.qid in qids]
+    print(
+        f"{tag} : PydanticAI, programme {prog_label}, {n_demos} démo(s), "
+        f"temp={temperature}, max_tokens={MAX_OUTPUT_TOKENS}, n={len(test)} q",
+        flush=True,
+    )
     res = []
     with monty.Monty(pre_warm=threads) as pool:
         for rep in range(1, n_reps + 1):
@@ -180,7 +218,7 @@ async def cmd_smoke():
     if chemin_prog != "aucun" and not (HERE / chemin_prog).exists():
         chemin_prog = "aucun"
     instructions, _, _ = resoudre_instructions(chemin_prog)
-    agent = creer_agent(instructions, float(opt("--temperature", 0.1)))
+    agent = creer_agent(instructions, float(opt("--temperature", 0.3)))
     train, val, test = banque()
     exemples = [e for e in train + val + test if e.qid in qids]
     with monty.Monty(pre_warm=2) as pool:
