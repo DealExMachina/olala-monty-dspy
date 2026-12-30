@@ -81,14 +81,14 @@ Prérequis : [uv](https://docs.astral.sh/uv/) et un Mac Apple Silicon (Metal) ou
 
 **1. Le moteur.** Compilez `llama-server` depuis la branche **`olala-master`** du fork llama.cpp
 qui porte l'architecture Olala (Mamba3-MIMO, attention différentielle, MoE). La procédure
-canonique est dans [docs/olala-setup.md](https://github.com/jgcb00/llama.cpp/blob/olala-master/docs/olala-setup.md)
-(`jgcb00/llama.cpp` et `OVHai-LLM/llama.cpp` pointent la même branche ; pin de référence
-au 2026-11-13 : `bd20ca9`) :
+canonique est dans [docs/olala-setup.md](https://github.com/OVHai-LLM/llama.cpp/blob/olala-master/docs/olala-setup.md)
+(branche **`olala-master`** ; pin de référence au 2026-11-13 : `bd20ca9`) :
 
 ```bash
-git clone -b olama-master https://github.com/jgcb00/llama.cpp.git llama.cpp-olala
-# ou : git clone -b olala-master https://github.com/OVHai-LLM/llama.cpp
+git clone -b olala-master https://github.com/OVHai-LLM/llama.cpp.git llama.cpp-olala
 ```
+
+Miroir identique (optionnel) : [`jgcb00/llama.cpp`](https://github.com/jgcb00/llama.cpp) @ `olala-master`, même SHA.
 
 ```bash
 cmake -S llama.cpp-olala -B llama.cpp-olala/build -DGGML_METAL=ON && cmake --build llama.cpp-olala/build -j --target llama-server
