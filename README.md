@@ -79,16 +79,23 @@ Deux styles d'outils sont disponibles (`--style`) :
 Prérequis : [uv](https://docs.astral.sh/uv/) et un Mac Apple Silicon (Metal) ou une machine
 équipée d'un GPU.
 
-**1. Le moteur.** Compilez `llama-server` depuis le fork officiel OVHai-LLM de llama.cpp,
-qui prend en charge l'architecture hybride d'Olala (Mamba3-MIMO, attention différentielle, MoE) :
+**1. Le moteur.** Compilez `llama-server` depuis la branche **`olala-master`** du fork llama.cpp
+qui porte l'architecture Olala (Mamba3-MIMO, attention différentielle, MoE). La procédure
+canonique est dans [docs/olala-setup.md](https://github.com/OVHai-LLM/llama.cpp/blob/olala-master/docs/olala-setup.md)
+(branche **`olala-master`** ; pin de référence au 2026-11-13 : `bd20ca9`) :
 
 ```bash
-git clone -b olala-master https://github.com/OVHai-LLM/llama.cpp
+git clone -b olala-master https://github.com/OVHai-LLM/llama.cpp.git llama.cpp-olala
 ```
 
+Miroir identique (optionnel) : [`jgcb00/llama.cpp`](https://github.com/jgcb00/llama.cpp) @ `olala-master`, même SHA.
+
 ```bash
-cmake -S llama.cpp -B llama.cpp/build -DGGML_METAL=ON && cmake --build llama.cpp/build -j --target llama-server
+cmake -S llama.cpp-olala -B llama.cpp-olala/build -DGGML_METAL=ON && cmake --build llama.cpp-olala/build -j --target llama-server
 ```
+
+Sur CPU Linux/x86, le serveur Olala attend en général `-nr` (`--no-repack`) et `-ctk q8_0 -ctv q8_0`
+(voir la section CPU de `olala-setup.md`).
 
 **2. Les poids.** Téléchargez les GGUF publics depuis
 [OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF](https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF)
@@ -102,8 +109,14 @@ uvx --from huggingface_hub hf download OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF Olala-
 consommer tout son budget à réfléchir et ne jamais écrire le code :
 
 ```bash
-llama.cpp/build/bin/llama-server -m models/Olala-v1.0-mini-7A1B-q6_k.gguf -ngl 99 -fa 1 -c 32768 -np 4 --port 9932 --jinja --reasoning-effort low --reasoning-budget 1024
+llama.cpp-olala/build/bin/llama-server -m models/Olala-v1.0-mini-7A1B-q6_k.gguf -ngl 99 -fa 1 -c 32768 -np 4 \
+  --port 9932 --alias olala --reasoning-effort low --reasoning-budget 1024 \
+  --reasoning-budget-message "Assez réfléchi : j'écris maintenant le script."
 ```
+
+Les clients peuvent passer `reasoning_effort` en champ JSON (comme dans `olala-setup.md`) ou via
+`chat_template_kwargs` dans `olala_monty.py`. Les GGUF publics mini en q6 sont utilisés ici sur
+Metal ; pour des quantizations faites maison sur GPU, le fork recommande plutôt le bf16.
 
 **4. Les exemples :**
 
@@ -122,7 +135,7 @@ uv run olala_dspy.py smoke
 Pour le pipeline complet (optimisation et banc Q6/Q8, environ une heure sur un Mac M-series) :
 
 ```bash
-LLAMA_SERVER=llama.cpp/build/bin/llama-server OLALA_MODELS=models bash bench.sh
+LLAMA_SERVER=llama.cpp-olala/build/bin/llama-server OLALA_MODELS=models bash bench.sh
 ```
 
 **Traces Logfire (optionnel).** Rien n'est envoyé sans `LOGFIRE_TOKEN`. Pour voir les spans
