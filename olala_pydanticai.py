@@ -6,6 +6,7 @@
 
     uv run olala_pydanticai.py smoke                      # 5 questions jugées (vérif rapide)
     uv run olala_pydanticai.py bench --tag q6-pydanticai  # 22 questions test × 3 répétitions
+    uv run olala_pydanticai.py bench --tag mini --qids 2,19,24 --reps 1  # sous-ensemble
     uv run olala_pydanticai.py bench --prog aucun --tag q6-pydanticai-sans-dspy
     uv run olala_pydanticai.py "Ta question ?"
 
