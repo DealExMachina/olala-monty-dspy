@@ -62,7 +62,7 @@ Le même schéma s'applique à d'autres cas :
 | [`olala_dspy.py`](olala_dspy.py) | DSPy optimise le prompt (`BootstrapFewShot` ou `GEPA`), Monty exécute et sert de juge ; banc d'essai et test statistique apparié |
 | [`olala_pydanticai.py`](olala_pydanticai.py) | La même chose sous forme d'agent [PydanticAI](https://ai.pydantic.dev) : Monty est un outil `python(code)`, la réponse finale est un objet Pydantic validé |
 | [`telemetry.py`](telemetry.py) | Traces [Logfire](https://pydantic.dev/logfire) des sessions Monty, des appels DSPy et PydanticAI et des requêtes HTTP vers Olala |
-| [`bench.sh`](bench.sh) | Le pipeline complet : optimisation sur Q6, banc Q6, banc Q8, comparaison |
+| [`bench.sh`](bench.sh) | Le pipeline complet : optimisation sur Q6, banc Q6, banc Q8, comparaison ; 5e bras PydanticAI si `PYDANTICAI_BENCH=1` |
 
 Deux styles d'outils sont disponibles (`--style`) :
 
@@ -112,17 +112,44 @@ uv run olala_monty.py
 ```
 
 ```bash
+uv run olala_pydanticai.py smoke
+```
+
+```bash
 uv run olala_pydanticai.py
 ```
+
+Sans sous-commande : le même smoke rapide (5 questions jugées).
+
+**Banc PydanticAI** (même jeu de test que `olala_dspy.py bench` : 22 questions × 3 répétitions,
+juge `juger()` sur `Reponse.valeur`). Charge `programme_pydantic.json` si présent (instruction
+et démos exportées par `olala_dspy.py optimise --style pydantic`) ; `--prog aucun` pour l'instruction
+de départ sans few-shot :
+
+```bash
+uv run olala_pydanticai.py bench --tag q6-pydanticai --reps 3 --temperature 0.3
+```
+
+```bash
+uv run olala_pydanticai.py bench --tag q6-pydanticai-sans-dspy --prog aucun --out ab/bench-q6-pydanticai-sans-dspy.json
+```
+
+Alias `--repeats` (comme DSPy) et `--threads` (défaut 4) sont aussi acceptés. JSON par défaut :
+`ab/bench-<tag>.json`.
 
 ```bash
 uv run olala_dspy.py smoke
 ```
 
-Pour le pipeline complet (optimisation et banc Q6/Q8, environ une heure sur un Mac M-series) :
+Pour le pipeline complet (optimisation et banc Q6/Q8, environ une heure sur un Mac M-series) ;
+5e bras PydanticAI optionnel sur le même serveur Q6 :
 
 ```bash
 LLAMA_SERVER=llama.cpp/build/bin/llama-server OLALA_MODELS=models bash bench.sh
+```
+
+```bash
+PYDANTICAI_BENCH=1 LLAMA_SERVER=llama.cpp/build/bin/llama-server OLALA_MODELS=models bash bench.sh
 ```
 
 **Traces Logfire (optionnel).** Rien n'est envoyé sans `LOGFIRE_TOKEN`. Pour voir les spans

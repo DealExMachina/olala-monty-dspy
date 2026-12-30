@@ -4,6 +4,8 @@
 #   q8-pydantic           idem en Q8                                             → effet de la quantization
 #   q6-pydantic-sans-dspy idem sans démos DSPy                                   → effet de DSPy
 #   q6-dict               style dict (noms naturels), prompt optimisé par DSPy   → effet des classes Pydantic
+#   q6-pydanticai         (optionnel) agent PydanticAI, même programme / test   → PydanticAI vs DSPy
+# Activer le 5e bras : PYDANTICAI_BENCH=1 bash bench.sh
 set -u
 cd "$(dirname "$0")"
 # llama-server compilé depuis https://github.com/OVHai-LLM/llama.cpp (branche olala-master)
@@ -15,6 +17,7 @@ FLAGS=(-ngl 99 -fa 1 -c 32768 -np 4 --host 127.0.0.1 --port 9932 --jinja
        --reasoning-effort low --reasoning-budget 1024
        --reasoning-budget-message "Assez réfléchi : j'écris maintenant le script.")
 PY=(uv run -q olala_dspy.py)
+PYAI=(uv run -q olala_pydanticai.py)
 mkdir -p ab
 
 serve() {  # serve <nom> <fichier gguf>
@@ -30,6 +33,9 @@ done
 "${PY[@]}" bench --style pydantic --tag q6-pydantic 2>&1 | tee ab/bench-q6-pydantic.log
 "${PY[@]}" bench --style pydantic --prog aucun --tag q6-pydantic-sans-dspy 2>&1 | tee ab/bench-q6-pydantic-sans-dspy.log
 "${PY[@]}" bench --style dict --tag q6-dict 2>&1 | tee ab/bench-q6-dict.log
+if [ "${PYDANTICAI_BENCH:-0}" = 1 ]; then
+  "${PYAI[@]}" bench --tag q6-pydanticai --prog programme_pydantic.json 2>&1 | tee ab/bench-q6-pydanticai.log
+fi
 kill $SRV; wait $SRV 2>/dev/null
 
 serve q8 Olala-v1.0-mini-7A1B-q8_0-safe2.gguf
