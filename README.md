@@ -102,8 +102,17 @@ uvx --from huggingface_hub hf download OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF Olala-
 consommer tout son budget à réfléchir et ne jamais écrire le code :
 
 ```bash
-llama.cpp/build/bin/llama-server -m models/Olala-v1.0-mini-7A1B-q6_k.gguf -ngl 99 -fa 1 -c 32768 -np 4 --port 9932 --jinja --reasoning-effort low --reasoning-budget 1024
+llama.cpp/build/bin/llama-server -m models/Olala-v1.0-mini-7A1B-q6_k.gguf -ngl 99 -fa 1 -c 32768 -np 4 --port 9932 --jinja \
+  --alias olala --reasoning-effort low --reasoning-budget 1024
 ```
+
+Avec `-np 4` et `-c 32768`, chaque slot n'a qu'environ **8 192** tokens de contexte (`c / np`). C'est suffisant
+pour `olala_dspy.py bench` (prompt court, `--threads 4`). Pour **PydanticAI** (`olala_pydanticai.py`), l'instruction
+few-shot, la réflexion et l'historique des appels `python()` grossissent vite : relancez le serveur avec **`-np 1`**
+pour utiliser les 32k sur une seule requête, sinon le serveur renvoie `exceed_context_size_error` (ex. fumée q41 avec
+`-np 4`, voir [PR #6](https://github.com/DealExMachina/olala-monty-dspy/pull/6)). `bench.sh` fait ce redémarrage
+automatiquement pour le bras `q6-pydanticai` ; variable d'environnement : `OLALA_LLAMA_NP` (défaut **4**, forcé à **1**
+pour ce segment).
 
 **4. Les exemples :**
 
@@ -111,15 +120,17 @@ llama.cpp/build/bin/llama-server -m models/Olala-v1.0-mini-7A1B-q6_k.gguf -ngl 9
 uv run olala_monty.py
 ```
 
+Serveur Olala Q6 sur le port 9932 avec **`-np 1`** et **`--alias olala`** (voir ci-dessus) avant smoke ou bench PydanticAI.
+
 ```bash
-uv run olala_pydanticai.py smoke
+uv run olala_pydanticai.py smoke --prog programme_pydantic.json
 ```
 
 ```bash
 uv run olala_pydanticai.py
 ```
 
-Sans sous-commande : le même smoke rapide (5 questions jugées).
+Sans sous-commande : le même smoke rapide (5 questions jugées, instruction de base sans `programme_pydantic.json`).
 
 **Banc PydanticAI** (même jeu de test que `olala_dspy.py bench` : 22 questions × 3 répétitions,
 juge `juger()` sur `Reponse.valeur`). Charge `programme_pydantic.json` si présent (instruction
@@ -136,6 +147,13 @@ uv run olala_pydanticai.py bench --tag q6-pydanticai-sans-dspy --prog aucun --ou
 
 Alias `--repeats` (comme DSPy) et `--threads` (défaut 4) sont aussi acceptés. JSON par défaut :
 `ab/bench-<tag>.json`.
+
+Le harness PydanticAI coupe les boucles outil comme le bras DSPy avec `essais_precedents` : si le même
+code `python()` est envoyé deux fois de suite, si Monty renvoie deux fois la même erreur, ou après
+**8** appels outil (`OLALA_PYAI_MAX_TOOL_ROUNDS`), le run agent est interrompu, la session Monty est
+jetée et la question est relancée (jusqu'à **3** runs, nouvelle session à chaque fois) avec un résumé
+des essais dans le prompt. Les métadonnées `tentatives` du JSON de banc listent chaque run (`loop`,
+`appels`, durée).
 
 ```bash
 uv run olala_dspy.py smoke

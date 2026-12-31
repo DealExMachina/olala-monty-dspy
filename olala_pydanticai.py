@@ -19,7 +19,7 @@ DSPy et les démos few-shot sont injectées dans le prompt de l'agent — même 
 `q6-pydantic` de `olala_dspy.py`, adapté à la boucle outil + sortie structurée `Reponse`.
 `--prog aucun` garde l'instruction de départ sans démos.
 """
-import asyncio, json, os, sys, time
+import asyncio, hashlib, json, os, sys, time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -51,7 +51,13 @@ PROVIDER = OpenAIProvider(
 # par défaut du serveur et Olala (réflexion + tool calls) déclenche souvent OutputTokenLimitExceeded.
 MAX_OUTPUT_TOKENS = int(os.environ.get("OLALA_MAX_OUTPUT_TOKENS", "4000"))
 MAX_OUTPUT_TOKENS_RETRY = int(os.environ.get("OLALA_MAX_OUTPUT_TOKENS_RETRY", "6000"))
+MAX_TOOL_ROUNDS = int(os.environ.get("OLALA_PYAI_MAX_TOOL_ROUNDS", "8"))
+MAX_QUESTION_RUNS = 3  # comme AnalysteMonty.forward (3 essais par question)
 _DEMO_CODE_MAX_LINES = 18
+
+
+class BoucleAgent(Exception):
+    """Boucle outil / réflexion détectée : on coupe le run agent et on retente avec essais_precedents."""
 
 
 class Reponse(BaseModel):
@@ -65,6 +71,11 @@ class Deps:
     appels: int = 0
     dernier_code: str = ""
     codes: list[str] = field(default_factory=list)
+    loop_abort: str = ""
+    _code_hash: str = ""
+    _same_hash_streak: int = 0
+    _derniere_erreur_monty: str = ""
+    _same_err_streak: int = 0
 
 
 def opt(name, default=None):
@@ -121,6 +132,21 @@ def instructions_depuis_programme_from_data(data: dict) -> str:
     return entete + corps
 
 
+def _hash_code(code: str) -> str:
+    return hashlib.sha256(code.strip().encode()).hexdigest()[:16]
+
+
+def _instructions_avec_essais(instructions: str, essais: str) -> str:
+    if not essais.strip():
+        return instructions
+    return (
+        instructions
+        + "\n\nScripts déjà essayés sur cette question (comme essais_precedents DSPy ; "
+        "change d'approche, ne répète pas le même code) :\n"
+        + essais
+    )
+
+
 def creer_agent(instructions: str, temperature: float = 0.3, max_tokens: int = MAX_OUTPUT_TOKENS) -> Agent:
     model = OpenAIChatModel(
         "olala",
@@ -132,16 +158,40 @@ def creer_agent(instructions: str, temperature: float = 0.3, max_tokens: int = M
     @ag.tool
     def python(ctx: RunContext[Deps], code: str) -> str:
         """Exécute du Python dans une sandbox Monty (REPL : les variables restent). Renvoie la valeur ou l'erreur."""
+        if ctx.deps.appels >= MAX_TOOL_ROUNDS:
+            ctx.deps.loop_abort = f"plafond {MAX_TOOL_ROUNDS} appels outil"
+            raise BoucleAgent(ctx.deps.loop_abort)
         ctx.deps.appels += 1
         ctx.deps.dernier_code = code
         ctx.deps.codes.append(code)
+        h = _hash_code(code)
+        if h == ctx.deps._code_hash:
+            ctx.deps._same_hash_streak += 1
+        else:
+            ctx.deps._code_hash = h
+            ctx.deps._same_hash_streak = 1
+        if ctx.deps._same_hash_streak >= 2:
+            ctx.deps.loop_abort = "même code python envoyé deux fois de suite"
+            raise BoucleAgent(ctx.deps.loop_abort)
         val, err = executer(ctx.deps.session, code, TOOLS_PYDANTIC, valider=True)
-        return f"Erreur : {err}" if err else repr(val)
+        if err:
+            if err == ctx.deps._derniere_erreur_monty:
+                ctx.deps._same_err_streak += 1
+            else:
+                ctx.deps._derniere_erreur_monty = err
+                ctx.deps._same_err_streak = 1
+            if ctx.deps._same_err_streak >= 2:
+                ctx.deps.loop_abort = f"erreur Monty répétée : {err[:160]}"
+                raise BoucleAgent(ctx.deps.loop_abort)
+            return f"Erreur : {err}"
+        ctx.deps._derniere_erreur_monty = ""
+        ctx.deps._same_err_streak = 0
+        return repr(val)
 
     return ag
 
 
-async def repondre(agent: Agent, pool, question: str):
+async def _run_agent_once(agent: Agent, pool, question: str) -> tuple[Reponse | None, str, Deps]:
     with pool.checkout(limits=LIMITS) as session:
         deps = Deps(session=session)
         limits = (MAX_OUTPUT_TOKENS, MAX_OUTPUT_TOKENS_RETRY)
@@ -152,32 +202,73 @@ async def repondre(agent: Agent, pool, question: str):
                     await agent.run(question, deps=deps, model_settings=ModelSettings(max_tokens=tok))
                 ).output
                 return out, "", deps
+            except BoucleAgent as e:
+                deps.loop_abort = deps.loop_abort or str(e)
+                return None, deps.loop_abort, deps
             except OutputTokenLimitExceeded as e:
                 last_err = f"OutputTokenLimitExceeded (max_tokens={tok}): {e}"
                 if i + 1 < len(limits):
                     continue
                 return None, last_err, deps
             except Exception as e:
+                if isinstance(e.__cause__, BoucleAgent):
+                    deps.loop_abort = str(e.__cause__)
+                    return None, deps.loop_abort, deps
                 return None, f"{type(e).__name__}: {e}", deps
         return None, last_err or "échec inconnu", deps
 
 
-async def evaluer(agent, pool, exemples, threads=4, titre=""):
+async def repondre(instructions: str, temperature: float, pool, question: str):
+    """Jusqu'à 3 runs agent (session Monty neuve à chaque fois), comme AnalysteMonty.forward."""
+    essais = ""
+    tentatives: list[dict] = []
+    last_err, last_deps = "", Deps(session=None)  # type: ignore[arg-type]
+    for k in range(1, MAX_QUESTION_RUNS + 1):
+        agent = creer_agent(_instructions_avec_essais(instructions, essais), temperature)
+        t0 = time.perf_counter()
+        out, err, deps = await _run_agent_once(agent, pool, question)
+        tentatives.append({
+            "run": k,
+            "appels": deps.appels,
+            "codes_n": len(deps.codes),
+            "loop": deps.loop_abort or None,
+            "erreur": err or None,
+            "secs": round(time.perf_counter() - t0, 1),
+        })
+        if out is not None and not err:
+            return out, "", deps, tentatives
+        last_deps = deps
+        last_err = err or deps.loop_abort or "réponse invalide ou vide"
+        trace = deps.dernier_code or "(pas de script)"
+        if deps.loop_abort:
+            trace = f"{trace}\n→ {deps.loop_abort}"
+        elif err:
+            trace = f"{trace}\n→ {err}"
+        essais += f"--- essai {k}\n{trace}\n"
+    return None, last_err, last_deps, tentatives
+
+
+async def evaluer(instructions, temperature, pool, exemples, threads=4, titre=""):
     """Même forme de résultats que olala_dspy.evaluer (score via juger sur valeur)."""
     sem = asyncio.Semaphore(threads)
 
     async def un(ex):
         async with sem:
             t0 = time.perf_counter()
-            r, erreur, deps = await repondre(agent, pool, ex.question)
+            r, erreur, deps, tentatives = await repondre(instructions, temperature, pool, ex.question)
             valeur = r.valeur if r else None
             s, fb = juger(ex.attendu, valeur, erreur)
-            essais = min(max(deps.appels, 1), 3)
-            code = deps.dernier_code if deps.dernier_code else ""
-            print(f"  {'✅' if s else '❌'} q{ex.qid:<2} {essais} essai(s) {time.perf_counter()-t0:5.0f}s  {ex.question[:70]}",
-                  flush=True)
+            n_essais = len(tentatives)
+            code = deps.dernier_code if deps and deps.dernier_code else ""
+            loops = [t["loop"] for t in tentatives if t.get("loop")]
+            print(
+                f"  {'✅' if s else '❌'} q{ex.qid:<2} {n_essais} run(s) {time.perf_counter()-t0:5.0f}s"
+                f"{' loop:' + loops[0][:40] if loops and not s else ''}  {ex.question[:60]}",
+                flush=True,
+            )
             return {"qid": ex.qid, "score": s, "valeur": repr(valeur)[:200], "feedback": fb,
-                    "essais": essais, "code": code, "secs": round(time.perf_counter() - t0, 1)}
+                    "essais": n_essais, "code": code, "secs": round(time.perf_counter() - t0, 1),
+                    "tentatives": tentatives}
 
     res = await asyncio.gather(*[un(ex) for ex in exemples])
     acc = sum(r["score"] for r in res) / len(res)
@@ -193,7 +284,6 @@ async def cmd_bench():
     n_reps = reps()
     out = Path(opt("--out", str(HERE / "ab" / f"bench-{tag}.json")))
     instructions, prog_label, n_demos = resoudre_instructions(chemin_prog)
-    agent = creer_agent(instructions, temperature)
     _, _, test = banque()
     if opt("--qids"):
         qids = {int(x) for x in opt("--qids").split(",")}
@@ -207,7 +297,7 @@ async def cmd_bench():
     with monty.Monty(pre_warm=threads) as pool:
         for rep in range(1, n_reps + 1):
             res += [dict(r, rep=rep) for r in await evaluer(
-                agent, pool, test, threads, f"{tag} répétition {rep}")]
+                instructions, temperature, pool, test, threads, f"{tag} répétition {rep}")]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"→ {out}", flush=True)
@@ -219,7 +309,7 @@ async def cmd_smoke():
     if chemin_prog != "aucun" and not (HERE / chemin_prog).exists():
         chemin_prog = "aucun"
     instructions, _, _ = resoudre_instructions(chemin_prog)
-    agent = creer_agent(instructions, float(opt("--temperature", 0.3)))
+    temperature = float(opt("--temperature", 0.3))
     train, val, test = banque()
     exemples = [e for e in train + val + test if e.qid in qids]
     with monty.Monty(pre_warm=2) as pool:
@@ -227,12 +317,18 @@ async def cmd_smoke():
         for ex in exemples:
             t0 = time.perf_counter()
             try:
-                r, erreur, _ = await repondre(agent, pool, ex.question)
+                r, erreur, _, tentatives = await repondre(instructions, temperature, pool, ex.question)
                 s, fb = juger(ex.attendu, r.valeur if r else None, erreur)
             except Exception as e:
-                r, (s, fb) = None, (0.0, f"{type(e).__name__}: {e}")
+                r, tentatives = None, []
+                s, fb = 0.0, f"{type(e).__name__}: {e}"
+            loops = [t["loop"] for t in tentatives if t.get("loop")]
+            extra = f" runs={len(tentatives)}" + (f" loop={loops[0][:50]!r}" if loops else "")
             ok += s
-            print(f"{'✅' if s else '❌'} {time.perf_counter()-t0:4.0f}s  {ex.question[:60]}\n    → {r!r:.150} {'' if s else fb}")
+            print(
+                f"{'✅' if s else '❌'} {time.perf_counter()-t0:4.0f}s{extra}  {ex.question[:60]}\n"
+                f"    → {r!r:.150} {'' if s else fb}"
+            )
         print(f"\n{int(ok)}/{len(exemples)} justes")
 
 
@@ -246,17 +342,18 @@ async def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     train, val, test = banque()
     exemples = [e for e in train + val + test if e.qid in (19, 24, 37, 41, 13)] if not args else []
-    agent = creer_agent(instructions_depart())
+    instructions = instructions_depart()
+    temperature = 0.3
     with monty.Monty(pre_warm=2) as pool:
         for q in args:
-            r, err, _ = await repondre(agent, pool, q)
+            r, err, _, _ = await repondre(instructions, temperature, pool, q)
             print(r if not err else err)
         if exemples:
             ok = 0
             for ex in exemples:
                 t0 = time.perf_counter()
                 try:
-                    r, erreur, _ = await repondre(agent, pool, ex.question)
+                    r, erreur, _, _ = await repondre(instructions, temperature, pool, ex.question)
                     s, fb = juger(ex.attendu, r.valeur if r else None, erreur)
                 except Exception as e:
                     r, (s, fb) = None, (0.0, f"{type(e).__name__}: {e}")
