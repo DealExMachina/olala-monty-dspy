@@ -4,7 +4,8 @@
 # ///
 """La même boulangerie, version agent PydanticAI : Monty est un outil de l'agent.
 
-    uv run olala_pydanticai.py smoke                      # 5 questions jugées (vérif rapide)
+    uv run olala_pydanticai.py smoke                      # 5 questions ; programme_pydantic.json si présent
+    uv run olala_pydanticai.py smoke --prog aucun         # instruction de départ sans few-shot
     uv run olala_pydanticai.py bench --tag q6-pydanticai  # 22 questions test × 3 répétitions
     uv run olala_pydanticai.py bench --tag mini --qids 2,19,24 --reps 1  # sous-ensemble
     uv run olala_pydanticai.py bench --prog aucun --tag q6-pydanticai-sans-dspy
@@ -303,9 +304,14 @@ async def cmd_bench():
     print(f"→ {out}", flush=True)
 
 
+def _prog_smoke_par_defaut() -> str:
+    chemin = "programme_pydantic.json"
+    return chemin if (HERE / chemin).exists() else "aucun"
+
+
 async def cmd_smoke():
     qids = [int(x) for x in opt("--qids", "19,24,37,41,13").split(",")]
-    chemin_prog = opt("--prog", "aucun")
+    chemin_prog = opt("--prog", _prog_smoke_par_defaut())
     if chemin_prog != "aucun" and not (HERE / chemin_prog).exists():
         chemin_prog = "aucun"
     instructions, _, _ = resoudre_instructions(chemin_prog)

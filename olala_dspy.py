@@ -9,7 +9,8 @@
     uv run olala_dspy.py bench --tag q6              # banc d'essai sur les questions de test
     uv run olala_dspy.py bench --prog aucun --tag b  # idem, avec le prompt de départ (sans DSPy)
     uv run olala_dspy.py compare q6 q8               # test apparié Q6 vs Q8
-    uv run olala_dspy.py smoke --style dict          # quelques questions ; --style pydantic (défaut) ou dict
+    uv run olala_dspy.py smoke --style pydantic      # vérif rapide ; charge programme_{style}.json si présent
+    uv run olala_dspy.py smoke --prog aucun          # prompt de départ sans DSPy exporté
 
 Les réponses attendues sont calculées sur les données, pas écrites à la main.
 Olala ne voit jamais les données : il écrit un script, Monty l'exécute, la valeur
@@ -331,8 +332,13 @@ def main():
             qids = [int(x) for x in opt("--qids", "19,22,24,25,26,13,37,41").split(",")]
             dspy.configure(lm=lm(cache=False))
             prog = AnalysteMonty(STYLE)
-            if "--opt" in sys.argv and (HERE / f"programme_{STYLE}.json").exists():
-                prog.load(str(HERE / f"programme_{STYLE}.json"))
+            chemin = opt("--prog", f"programme_{STYLE}.json")
+            if chemin != "aucun":
+                path = HERE / chemin
+                if path.exists():
+                    prog.load(str(path))
+                elif "--prog" in sys.argv:
+                    prog.load(str(path))                    # chemin explicite absent → erreur claire
             res = evaluer(prog, [e for e in train + val + test if e.qid in qids], threads, "smoke")
             for r in res:
                 if not r["score"]:

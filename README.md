@@ -83,12 +83,17 @@ Prérequis : [uv](https://docs.astral.sh/uv/) et un Mac Apple Silicon (Metal) ou
 qui prend en charge l'architecture hybride d'Olala (Mamba3-MIMO, attention différentielle, MoE) :
 
 ```bash
-git clone -b olala-master https://github.com/OVHai-LLM/llama.cpp
+git clone -b olala-master https://github.com/OVHai-LLM/llama.cpp ~/llama.cpp-olala
 ```
 
 ```bash
-cmake -S llama.cpp -B llama.cpp/build -DGGML_METAL=ON && cmake --build llama.cpp/build -j --target llama-server
+cmake -S ~/llama.cpp-olala -B ~/llama.cpp-olala/build -DGGML_METAL=ON \
+  && cmake --build ~/llama.cpp-olala/build -j --target llama-server
 ```
+
+Utilisez ce binaire compilé depuis le fork Olala (`$HOME/llama.cpp-olala/build/bin/llama-server`,
+ou `LLAMA_SERVER` dans `bench.sh`) — pas un `llama-server` Homebrew générique (versions trop
+anciennes pour Olala).
 
 **2. Les poids.** Téléchargez les GGUF publics depuis
 [OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF](https://huggingface.co/OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF)
@@ -102,17 +107,30 @@ uvx --from huggingface_hub hf download OVHaiLLM/Olala-v1.0-mini-7A1B-GGUF Olala-
 consommer tout son budget à réfléchir et ne jamais écrire le code :
 
 ```bash
-llama.cpp/build/bin/llama-server -m models/Olala-v1.0-mini-7A1B-q6_k.gguf -ngl 99 -fa 1 -c 32768 -np 4 --port 9932 --jinja \
+$HOME/llama.cpp-olala/build/bin/llama-server -m models/Olala-v1.0-mini-7A1B-q6_k.gguf -ngl 99 -fa 1 -c 32768 -np 4 --port 9932 --jinja \
   --alias olala --reasoning-effort low --reasoning-budget 1024
 ```
 
-Avec `-np 4` et `-c 32768`, chaque slot n'a qu'environ **8 192** tokens de contexte (`c / np`). C'est suffisant
-pour `olala_dspy.py bench` (prompt court, `--threads 4`). Pour **PydanticAI** (`olala_pydanticai.py`), l'instruction
-few-shot, la réflexion et l'historique des appels `python()` grossissent vite : relancez le serveur avec **`-np 1`**
-pour utiliser les 32k sur une seule requête, sinon le serveur renvoie `exceed_context_size_error` (ex. fumée q41 avec
-`-np 4`, voir [PR #6](https://github.com/DealExMachina/olala-monty-dspy/pull/6)). `bench.sh` fait ce redémarrage
-automatiquement pour le bras `q6-pydanticai` ; variable d'environnement : `OLALA_LLAMA_NP` (défaut **4**, forcé à **1**
-pour ce segment).
+Avec `-np 4` et `-c 32768`, chaque slot n'a environ **8 192** tokens de contexte (`c / np`). C'est le réglage
+attendu pour **`olala_dspy.py` smoke et bench** avec `programme_pydantic.json` (prompt court, `--threads 4`).
+Pour **`olala_pydanticai.py`** (instruction few-shot + historique des appels `python()`), relancez le serveur avec
+**`-np 1`** pour les 32k sur une seule requête, sinon `exceed_context_size_error` (ex. fumée q41 avec `-np 4`,
+voir [PR #6](https://github.com/DealExMachina/olala-monty-dspy/pull/6)). `bench.sh` fait ce redémarrage pour le
+bras `q6-pydanticai` ; `OLALA_LLAMA_NP` vaut **4** par défaut et **1** pour ce segment.
+
+### Smoke vs bench
+
+| | **Smoke** | **Bench** |
+|---|---|---|
+| Objectif | Vérification rapide (quelques questions) | Mesure sur tout le jeu de test (22 q × répétitions) |
+| `olala_dspy.py` | `smoke` ; charge `programme_{style}.json` si le fichier est là (comme bench, sans `--opt`) | `bench --tag …` ; même chargement programme, défaut `programme_{style}.json` |
+| `olala_pydanticai.py` | `smoke` ; défaut `programme_pydantic.json` si présent | `bench --tag …` ; même règle |
+| Sans DSPy exporté | `--prog aucun` sur les deux CLI | idem |
+
+Générez `programme_pydantic.json` avec `uv run olala_dspy.py optimise --style pydantic` (ou copiez un artefact
+sous la racine du dépôt). Ne modifiez pas localement les outils `ventes()` / `banque` dans `olala_dspy.py` pour
+des essais : les démos du programme et le juge supposent l'API commitée ; des forks locaux (ex. variante
+`journees()`) cassent les smokes qui chargent le programme.
 
 **4. Les exemples :**
 
@@ -120,17 +138,19 @@ pour ce segment).
 uv run olala_monty.py
 ```
 
-Serveur Olala Q6 sur le port 9932 avec **`-np 1`** et **`--alias olala`** (voir ci-dessus) avant smoke ou bench PydanticAI.
+Serveur Olala Q6 sur le port 9932 avec **`-np 1`** et **`--alias olala`** avant smoke ou bench PydanticAI.
 
 ```bash
-uv run olala_pydanticai.py smoke --prog programme_pydantic.json
+uv run olala_pydanticai.py smoke
 ```
+
+Charge `programme_pydantic.json` automatiquement s'il est présent (`--prog aucun` pour l'instruction de départ).
 
 ```bash
 uv run olala_pydanticai.py
 ```
 
-Sans sous-commande : le même smoke rapide (5 questions jugées, instruction de base sans `programme_pydantic.json`).
+Sans sous-commande : requête libre ou petit lot de questions avec l'instruction de base (sans programme).
 
 **Banc PydanticAI** (même jeu de test que `olala_dspy.py bench` : 22 questions × 3 répétitions,
 juge `juger()` sur `Reponse.valeur`). Charge `programme_pydantic.json` si présent (instruction
@@ -156,18 +176,21 @@ des essais dans le prompt. Les métadonnées `tentatives` du JSON de banc listen
 `appels`, durée).
 
 ```bash
-uv run olala_dspy.py smoke
+uv run olala_dspy.py smoke --style pydantic
 ```
+
+Avec `programme_pydantic.json` à la racine, même comportement que un mini-bench (pas besoin de `--opt`).
+Serveur recommandé : **`-np 4`** (voir ci-dessus).
 
 Pour le pipeline complet (optimisation et banc Q6/Q8, environ une heure sur un Mac M-series) ;
 5e bras PydanticAI optionnel sur le même serveur Q6 :
 
 ```bash
-LLAMA_SERVER=llama.cpp/build/bin/llama-server OLALA_MODELS=models bash bench.sh
+LLAMA_SERVER=$HOME/llama.cpp-olala/build/bin/llama-server OLALA_MODELS=models bash bench.sh
 ```
 
 ```bash
-PYDANTICAI_BENCH=1 LLAMA_SERVER=llama.cpp/build/bin/llama-server OLALA_MODELS=models bash bench.sh
+PYDANTICAI_BENCH=1 LLAMA_SERVER=$HOME/llama.cpp-olala/build/bin/llama-server OLALA_MODELS=models bash bench.sh
 ```
 
 **Traces Logfire (optionnel).** Rien n'est envoyé sans `LOGFIRE_TOKEN`. Pour voir les spans
